@@ -46,9 +46,13 @@ def run_rules(ctx: AuditContext, only: Iterable[str] | None = None) -> dict[str,
 
 def rerun(
     ctx: AuditContext, previous: dict[str, list[Finding]], changed: Iterable[str]
-) -> dict[str, list[Finding]]:
-    """Run only the rules that read something that changed and keep the other results."""
-    return previous | run_rules(ctx, affected_rules(changed))
+) -> tuple[dict[str, list[Finding]], list[str]]:
+    """Run only the rules that read something that changed and keep the other results.
+
+    Returns the merged results and the names of the rules that ran.
+    """
+    names = affected_rules(changed)
+    return previous | run_rules(ctx, names), names
 
 
 def ordered(results: dict[str, list[Finding]]) -> list[Finding]:

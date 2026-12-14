@@ -75,7 +75,8 @@ def test_partial_rerun_equals_full_run(
     changed = {*paths, *changed_records(records, new_records)}
     ctx = AuditContext(after, new_records)
 
-    assert rerun(ctx, results, changed) == run_rules(ctx)
+    merged, _ = rerun(ctx, results, changed)
+    assert merged == run_rules(ctx)
 
 
 def test_correcting_a_description_leaves_tax_rules_alone() -> None:
