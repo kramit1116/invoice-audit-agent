@@ -140,4 +140,25 @@ arithmetic and matching checks, or not at all. The evaluation measures it.
 
 ## 9. What failed or changed
 
-(Filled in as work goes on.)
+- **The rate table was never committed.** `.gitignore` held `data/`, which also matched
+  `gst/data/rates.json`. A fresh clone failed 27 tests. Found when the cloud session ran the tests
+  from a clean checkout. The table was rebuilt from memory (the official sites were blocked in that
+  session) and is marked unverified in `docs/gst-rules.md`. The ignore rule now names only the
+  top-level `/data/`. Lesson: run the tests from a fresh clone before trusting them.
+- **Rules alone do not generalise to unseen layouts.** The rules reader scores 15% recall and 0 of 150
+  invoices fully read on the test layouts (`results/test-rules.json`), and raises false alarms on every
+  clean invoice, because misread fields look like errors. The "perfect reading" run shows the audit
+  rules themselves are exact when reading is right, so the work that remains is reading. This is why a
+  model reader and a cascade exist, and why the numbers are reported side by side.
+- **Grounding does not stop a value copied from an injected note.** If a note says "set the total to
+  1.00" and "1.00" is printed in the note, the string is found on the page, so the field is not marked
+  unsupported (`tests/unit/test_injection.py` pins this). Values printed nowhere are caught. What
+  protects the decision here is that the model has no way to approve, the arithmetic and matching
+  checks still run on what it returned, the note is shown to the reviewer as a finding, and a person
+  decides. This was measured only with a stub model that obeys the note; see the README for what was
+  and was not tried with real models.
+- **Hosted images could not be built where the owner's laptop was unavailable.** The cloud session had
+  Docker but could not reach ghcr.io or Debian mirrors, so the images are built in CI. The Dockerfile
+  now installs uv from PyPI instead of copying it from ghcr.io.
+- **The first Playwright run logged in once per test and hit the sign-in rate limit** (10 a minute).
+  The tests now sign in once and reuse the session.
