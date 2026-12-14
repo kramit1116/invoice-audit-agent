@@ -35,7 +35,7 @@ The default reader is rules only, so no model and no API key are needed. Health 
 Status of this path: the compose file validates and every part was run directly from source in the
 cloud session that finished the project (see [Tested how](#tested-how)). The container images
 could not be built in that session; CI built them, ran `docker compose up` and passed the browser
-tests against the result (run 49259554941, all three jobs green).
+tests against the result (run 49370933327 on commit 4745487, all three jobs green).
 
 ## What is in it
 
@@ -144,7 +144,7 @@ never isolated.
 
 Run in the cloud session that finished the project, against a local Postgres 16:
 
-- `uv run pytest` in `backend/`: 205 tests in the last full run: 203 passed and 2 failed only because that machine had no Tesseract
+- `uv run pytest` in `backend/`: 209 tests: 207 passed and 2 failed only because that machine had no Tesseract (209 passed in CI)
   (unit, integration with Postgres, MCP client, and a test that kills the worker with SIGKILL at every step and checks that
   it resumes without repeated effects). CI, which has Tesseract, runs the full set.
 - `ruff check`, `ruff format --check`, `mypy --strict`: clean.
@@ -154,7 +154,7 @@ Run in the cloud session that finished the project, against a local Postgres 16:
   passed against the stack started from source.
 - Docker images: not built in that session (no route to ghcr.io or Debian mirrors). CI builds them with
   `docker compose up --build`, loads the demo data and runs the browser tests against them; that job
-  passed on the final commit of the branch.
+  passed on commit 4745487 (run 49370933327).
 
 Continuous integration is `.github/workflows/ci.yml`. It uses no third-party actions, so nothing needs
 pinning, and its permissions are read-only.
