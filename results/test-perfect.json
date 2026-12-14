@@ -2,13 +2,13 @@
  "split": "test",
  "reader": "perfect",
  "run": {
-  "date": "2026-12-14 08:28 UTC",
-  "commit": "0a2862a",
+  "date": "2026-12-14 09:53 UTC",
+  "commit": "b7f2776",
   "uncommitted_changes": false,
-  "cpu": "AMD Ryzen 5 5600H with Radeon Graphics",
-  "threads": 12,
-  "python": "3.14.10",
-  "tesseract": "tesseract 5.5.5",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+  "threads": 4,
+  "python": "3.13.18",
+  "tesseract": "tesseract 5.3.4",
   "parse_workers": 4
  },
  "audit": {
@@ -22,8 +22,8 @@
    "false_alarms_per_100_clean": 0.0,
    "clean_invoices_with_a_false_alarm": 0,
    "invoices_sent_for_manual_reading": 0,
-   "money_at_risk_expected_paise": 157899766,
-   "money_at_risk_found_paise": 157899766,
+   "money_at_risk_expected_paise": 157704966,
+   "money_at_risk_found_paise": 157704966,
    "money_at_risk_found_share": 1.0,
    "by_error": {
     "duplicate.exact": {
@@ -150,8 +150,8 @@
    "false_alarms_per_100_clean": 0.0,
    "clean_invoices_with_a_false_alarm": 0,
    "invoices_sent_for_manual_reading": 0,
-   "money_at_risk_expected_paise": 105831607,
-   "money_at_risk_found_paise": 105831607,
+   "money_at_risk_expected_paise": 105621407,
+   "money_at_risk_found_paise": 105621407,
    "money_at_risk_found_share": 1.0,
    "by_error": {
     "duplicate.exact": {
@@ -278,8 +278,8 @@
    "false_alarms_per_100_clean": 0.0,
    "clean_invoices_with_a_false_alarm": 0,
    "invoices_sent_for_manual_reading": 0,
-   "money_at_risk_expected_paise": 52068159,
-   "money_at_risk_found_paise": 52068159,
+   "money_at_risk_expected_paise": 52083559,
+   "money_at_risk_found_paise": 52083559,
    "money_at_risk_found_share": 1.0,
    "by_error": {
     "duplicate.exact": {
@@ -786,14 +786,14 @@
  },
  "speed": {
   "parse_seconds_digital": {
-   "median": 0.6,
-   "p95": 0.65,
-   "max": 0.67
+   "median": 0.57,
+   "p95": 0.71,
+   "max": 0.79
   },
   "parse_seconds_scanned": {
-   "median": 2.81,
-   "p95": 3.24,
-   "max": 3.3
+   "median": 3.68,
+   "p95": 4.51,
+   "max": 4.78
   },
   "model_seconds": null,
   "invoices_that_used_the_model": 0,

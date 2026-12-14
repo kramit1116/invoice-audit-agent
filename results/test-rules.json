@@ -2,13 +2,13 @@
  "split": "test",
  "reader": "rules",
  "run": {
-  "date": "2026-12-14 08:28 UTC",
-  "commit": "0a2862a",
+  "date": "2026-12-14 09:53 UTC",
+  "commit": "b7f2776",
   "uncommitted_changes": false,
-  "cpu": "AMD Ryzen 5 5600H with Radeon Graphics",
-  "threads": 12,
-  "python": "3.14.10",
-  "tesseract": "tesseract 5.5.5",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+  "threads": 4,
+  "python": "3.13.18",
+  "tesseract": "tesseract 5.3.4",
   "parse_workers": 4
  },
  "audit": {
@@ -17,14 +17,14 @@
    "clean_invoices": 60,
    "errors_expected": 102,
    "recall": 0.1471,
-   "precision": 0.0612,
+   "precision": 0.0641,
    "silent_misses": 0,
-   "false_alarms_per_100_clean": 158.3,
+   "false_alarms_per_100_clean": 150.0,
    "clean_invoices_with_a_false_alarm": 60,
    "invoices_sent_for_manual_reading": 150,
-   "money_at_risk_expected_paise": 157899766,
-   "money_at_risk_found_paise": 51768716,
-   "money_at_risk_found_share": 0.3279,
+   "money_at_risk_expected_paise": 157704966,
+   "money_at_risk_found_paise": 51962716,
+   "money_at_risk_found_share": 0.3295,
    "by_error": {
     "duplicate.exact": {
      "expected": 6,
@@ -54,15 +54,15 @@
      "expected": 5,
      "found": 1,
      "missed_silently": 0,
-     "false_alarms": 13,
+     "false_alarms": 0,
      "recall": 0.2,
-     "precision": 0.0714
+     "precision": 1.0
     },
     "gstin.supplier_unknown": {
      "expected": 0,
      "found": 0,
      "missed_silently": 0,
-     "false_alarms": 6,
+     "false_alarms": 8,
      "recall": null,
      "precision": 0.0
     },
@@ -158,9 +158,9 @@
    "false_alarms_per_100_clean": 148.6,
    "clean_invoices_with_a_false_alarm": 35,
    "invoices_sent_for_manual_reading": 95,
-   "money_at_risk_expected_paise": 105831607,
-   "money_at_risk_found_paise": 45451042,
-   "money_at_risk_found_share": 0.4295,
+   "money_at_risk_expected_paise": 105621407,
+   "money_at_risk_found_paise": 45645042,
+   "money_at_risk_found_share": 0.4322,
    "by_error": {
     "duplicate.exact": {
      "expected": 4,
@@ -289,12 +289,12 @@
    "clean_invoices": 25,
    "errors_expected": 35,
    "recall": 0.1714,
-   "precision": 0.0583,
+   "precision": 0.0652,
    "silent_misses": 0,
-   "false_alarms_per_100_clean": 172.0,
+   "false_alarms_per_100_clean": 152.0,
    "clean_invoices_with_a_false_alarm": 25,
    "invoices_sent_for_manual_reading": 55,
-   "money_at_risk_expected_paise": 52068159,
+   "money_at_risk_expected_paise": 52083559,
    "money_at_risk_found_paise": 6317674,
    "money_at_risk_found_share": 0.1213,
    "by_error": {
@@ -326,15 +326,15 @@
      "expected": 2,
      "found": 1,
      "missed_silently": 0,
-     "false_alarms": 13,
+     "false_alarms": 0,
      "recall": 0.5,
-     "precision": 0.0714
+     "precision": 1.0
     },
     "gstin.supplier_unknown": {
      "expected": 0,
      "found": 0,
      "missed_silently": 0,
-     "false_alarms": 3,
+     "false_alarms": 5,
      "recall": null,
      "precision": 0.0
     },
@@ -456,7 +456,7 @@
     "igst_rate": {
      "accuracy": 0.0,
      "wrong": 0,
-     "missed": 60
+     "missed": 58
     },
     "invoice_date": {
      "accuracy": 0.0,
@@ -481,7 +481,7 @@
     "round_off": {
      "accuracy": 0.0,
      "wrong": 0,
-     "missed": 87
+     "missed": 85
     },
     "sgst_amount": {
      "accuracy": 0.4286,
@@ -494,8 +494,8 @@
      "missed": 10
     },
     "supplier_gstin": {
-     "accuracy": 0.5,
-     "wrong": 75,
+     "accuracy": 0.4933,
+     "wrong": 76,
      "missed": 0
     },
     "supplier_name": {
@@ -552,7 +552,7 @@
     "igst_rate": {
      "accuracy": 0.0,
      "wrong": 0,
-     "missed": 42
+     "missed": 40
     },
     "invoice_date": {
      "accuracy": 0.0,
@@ -673,7 +673,7 @@
     "round_off": {
      "accuracy": 0.0,
      "wrong": 0,
-     "missed": 38
+     "missed": 36
     },
     "sgst_amount": {
      "accuracy": 0.6,
@@ -686,8 +686,8 @@
      "missed": 2
     },
     "supplier_gstin": {
-     "accuracy": 0.4182,
-     "wrong": 32,
+     "accuracy": 0.4,
+     "wrong": 33,
      "missed": 0
     },
     "supplier_name": {
@@ -705,14 +705,14 @@
  },
  "speed": {
   "parse_seconds_digital": {
-   "median": 0.6,
-   "p95": 0.65,
-   "max": 0.67
+   "median": 0.57,
+   "p95": 0.71,
+   "max": 0.79
   },
   "parse_seconds_scanned": {
-   "median": 2.81,
-   "p95": 3.24,
-   "max": 3.3
+   "median": 3.68,
+   "p95": 4.51,
+   "max": 4.78
   },
   "model_seconds": null,
   "invoices_that_used_the_model": 0,
@@ -911,6 +911,7 @@
    "scanned": true,
    "expected": [],
    "reported": [
+    "gstin.supplier_unknown",
     "order.not_found"
    ],
    "needs_manual_reading": true,
@@ -938,7 +939,6 @@
    "scanned": true,
    "expected": [],
    "reported": [
-    "gstin.buyer_wrong",
     "order.not_found"
    ],
    "needs_manual_reading": true,
@@ -1143,7 +1143,6 @@
    "expected": [],
    "reported": [
     "gstin.buyer_wrong",
-    "gstin.supplier_invalid",
     "order.not_found"
    ],
    "needs_manual_reading": true,
@@ -1330,7 +1329,6 @@
    "expected": [],
    "reported": [
     "gstin.buyer_wrong",
-    "gstin.supplier_invalid",
     "order.not_found"
    ],
    "needs_manual_reading": true,
@@ -1388,7 +1386,6 @@
    ],
    "reported": [
     "gstin.buyer_wrong",
-    "gstin.supplier_invalid",
     "order.not_found"
    ],
    "needs_manual_reading": true,
@@ -1501,7 +1498,6 @@
    "expected": [],
    "reported": [
     "gstin.buyer_wrong",
-    "gstin.supplier_invalid",
     "order.not_found"
    ],
    "needs_manual_reading": true,
@@ -1530,7 +1526,6 @@
     "gstin.supplier_invalid"
    ],
    "reported": [
-    "gstin.buyer_wrong",
     "order.not_found"
    ],
    "needs_manual_reading": true,
@@ -1730,7 +1725,6 @@
    ],
    "reported": [
     "gstin.buyer_wrong",
-    "gstin.supplier_invalid",
     "order.not_found"
    ],
    "needs_manual_reading": true,
@@ -1757,7 +1751,7 @@
     "order.quantity_above"
    ],
    "reported": [
-    "gstin.supplier_invalid",
+    "gstin.buyer_wrong",
     "order.not_found"
    ],
    "needs_manual_reading": true,
@@ -1919,7 +1913,7 @@
    ],
    "reported": [
     "gstin.buyer_wrong",
-    "gstin.supplier_invalid",
+    "gstin.supplier_unknown",
     "order.not_found"
    ],
    "needs_manual_reading": true,
@@ -2088,7 +2082,6 @@
    ],
    "reported": [
     "gstin.buyer_wrong",
-    "gstin.supplier_invalid",
     "order.not_found"
    ],
    "needs_manual_reading": true,
@@ -2142,6 +2135,7 @@
    "scanned": true,
    "expected": [],
    "reported": [
+    "gstin.buyer_wrong",
     "order.not_found"
    ],
    "needs_manual_reading": true,
@@ -2306,7 +2300,6 @@
    "expected": [],
    "reported": [
     "gstin.buyer_wrong",
-    "gstin.supplier_invalid",
     "order.not_found"
    ],
    "needs_manual_reading": true,
@@ -2334,7 +2327,6 @@
    "expected": [],
    "reported": [
     "gstin.buyer_wrong",
-    "gstin.supplier_invalid",
     "order.not_found"
    ],
    "needs_manual_reading": true,
@@ -2414,7 +2406,6 @@
    "expected": [],
    "reported": [
     "gstin.buyer_wrong",
-    "gstin.supplier_invalid",
     "order.not_found"
    ],
    "needs_manual_reading": true,
@@ -2558,7 +2549,6 @@
    ],
    "reported": [
     "gstin.buyer_wrong",
-    "gstin.supplier_invalid",
     "order.not_found"
    ],
    "needs_manual_reading": true,
@@ -2675,7 +2665,6 @@
    ],
    "reported": [
     "gstin.buyer_wrong",
-    "gstin.supplier_invalid",
     "order.not_found"
    ],
    "needs_manual_reading": true,
