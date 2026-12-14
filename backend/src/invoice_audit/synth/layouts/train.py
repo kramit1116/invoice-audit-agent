@@ -22,7 +22,7 @@ Printed = tuple[bytes, RawInvoice]
 RIGHT = WIDTH - MARGIN
 
 
-def _tax_fields(bill: Bill, style: str, *, with_rates: bool) -> dict[str, str]:
+def tax_fields(bill: Bill, style: str, *, with_rates: bool) -> dict[str, str]:
     """Tax strings. A rate is printed next to the amount only when the whole invoice has one rate."""
     single = next(iter(bill.tax_by_rate)) if len(bill.tax_by_rate) == 1 else None
     fields: dict[str, str] = {}
@@ -110,7 +110,7 @@ def ledger(bill: Bill, rng: random.Random, note: list[str]) -> Printed:
     sheet.line(edges[6], y - 8, RIGHT, y - 8)
     sheet.cell(edges, columns, 6, y + 4, money(bill.taxable))
     y += 22
-    tax = _tax_fields(bill, "indian", with_rates=True)
+    tax = tax_fields(bill, "indian", with_rates=True)
     for name in ("cgst", "sgst", "igst"):
         if f"{name}_amount" in tax:
             rate = tax.get(f"{name}_rate")
@@ -219,7 +219,7 @@ def modern(bill: Bill, rng: random.Random, note: list[str]) -> Printed:
         lines.append(RawLine(description=values[0], hsn=hsn, quantity=values[2], unit=values[3],
                              unit_price=values[4], gst_rate=values[5], taxable_value=values[6]))  # fmt: skip
         y += 20
-    tax = _tax_fields(bill, "indian", with_rates=False)
+    tax = tax_fields(bill, "indian", with_rates=False)
     rows = [("Taxable amount", money(bill.taxable))]
     rows += [
         (name.upper(), tax[f"{name}_amount"])
@@ -292,7 +292,7 @@ def typewriter(bill: Bill, rng: random.Random, note: list[str]) -> Printed:
             sheet.text(edges[1] + 4, y, f"GST {percent(line.rate)}", 8)
             y += 11
     sheet.line(MARGIN, y - 4, RIGHT, y - 4)
-    tax = _tax_fields(bill, "plain", with_rates=True)
+    tax = tax_fields(bill, "plain", with_rates=True)
     rows = [("Sub Total", money(bill.taxable, "plain"))]
     for name in ("cgst", "sgst", "igst"):
         if f"{name}_amount" in tax:
@@ -365,7 +365,7 @@ def banner(bill: Bill, rng: random.Random, note: list[str]) -> Printed:
                              taxable_value=value, gst_rate=rate))  # fmt: skip
         y += 19
     sheet.line(MARGIN, y - 6, RIGHT, y - 6)
-    tax = _tax_fields(bill, "indian", with_rates=False)
+    tax = tax_fields(bill, "indian", with_rates=False)
     rows = [("Value before tax", money(bill.taxable))]
     rows += [
         (name.upper(), tax[f"{name}_amount"])

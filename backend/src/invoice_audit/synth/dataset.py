@@ -143,4 +143,6 @@ def load(path: Path) -> list[Sample]:
 PLANS = {
     "train": Plan("train", 300, seed=11),
     "dev": Plan("dev", 60, seed=22),
+    "test": Plan("test", 150, seed=33),
+    "attack": Plan("attack", 30, seed=44, scan_share=0.0, attacks=True),
 }
