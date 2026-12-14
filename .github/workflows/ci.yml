@@ -1,0 +1,101 @@
+# Third-party actions are not used, so there is nothing to pin: code is fetched with git and tools
+# are installed with pip and npm at the versions in the lock files. Permissions are read-only.
+name: ci
+
+on:
+  push:
+    branches: [main, "claude/**"]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: ci
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 3s --health-timeout 3s
+          --health-retries 20
+    env:
+      TEST_DATABASE_URL: postgresql://postgres:ci@localhost:5432/postgres
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Fetch the code
+        run: |
+          git clone --depth 1 --branch "${GITHUB_REF_NAME}" \
+            "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" .
+      - name: Install uv and Tesseract
+        run: |
+          pip install --user uv==0.13.15
+          sudo apt-get update -qq && sudo apt-get install -y -qq tesseract-ocr
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      - name: Install dependencies
+        working-directory: backend
+        run: uv sync --locked
+      - name: Lint, format and types
+        working-directory: backend
+        run: |
+          uv run ruff check .
+          uv run ruff format --check .
+          uv run mypy
+      - name: Tests (unit, integration with Postgres, crash test)
+        working-directory: backend
+        run: uv run pytest
+
+  web:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Fetch the code
+        run: |
+          git clone --depth 1 --branch "${GITHUB_REF_NAME}" \
+            "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" .
+      - name: Install
+        working-directory: web
+        run: npm ci --no-fund --no-audit
+      - name: Lint, format, types, unit tests, build
+        working-directory: web
+        run: |
+          npm run lint
+          npm run format
+          npm run typecheck
+          npm test
+          npm run build
+
+  stack:
+    # The only job that builds the container images: docker compose up, then the browser tests.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Fetch the code
+        run: |
+          git clone --depth 1 --branch "${GITHUB_REF_NAME}" \
+            "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" .
+      - name: Build and start
+        run: docker compose up --build --detach --wait api web
+      - name: Load demo invoices
+        run: docker compose run --rm seed
+      - name: Browser tests against the running stack
+        working-directory: web
+        run: |
+          npm ci --no-fund --no-audit
+          npx playwright install --with-deps chromium
+          npx playwright test --trace off
+      - name: Logs on failure
+        if: failure()
+        run: docker compose logs --no-color --tail 100
