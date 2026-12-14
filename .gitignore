@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.hypothesis/
+.coverage
+# Node
+node_modules/
+.next/
+*.tsbuildinfo
+test-results/
+playwright-report/
+# Local state
+.env
+models/
+data/
+storage/
+*.log
