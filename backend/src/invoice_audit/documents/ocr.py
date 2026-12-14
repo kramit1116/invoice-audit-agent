@@ -14,6 +14,10 @@ _TARGET_WIDTH = 2480  # A4 at 300 dpi
 _SOFTEN = 1.0  # blur radius that hides scanner speckle without closing the letters
 
 
+class OcrUnavailable(RuntimeError):
+    """Tesseract is not installed. The server is misconfigured; the file is not at fault."""
+
+
 def prepare(image: Image.Image) -> Image.Image:
     """Grey, evenly lit and at a size that suits Tesseract.
 
@@ -59,9 +63,12 @@ def _tesseract(image: Image.Image, *args: str, timeout: float) -> str:
     buffer = io.BytesIO()
     image.save(buffer, "PNG")
     command = ["tesseract", "stdin", "stdout", "--dpi", "300", *args]
-    done = subprocess.run(  # noqa: S603 - fixed program, no shell, input goes through stdin
-        command, input=buffer.getvalue(), capture_output=True, timeout=timeout, check=True
-    )
+    try:
+        done = subprocess.run(  # noqa: S603 - fixed program, no shell, input goes through stdin
+            command, input=buffer.getvalue(), capture_output=True, timeout=timeout, check=True
+        )
+    except FileNotFoundError as error:
+        raise OcrUnavailable("Tesseract is not installed on this machine.") from error
     return done.stdout.decode("utf-8", "replace")
 
 

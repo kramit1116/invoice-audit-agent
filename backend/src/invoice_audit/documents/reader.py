@@ -41,6 +41,8 @@ def read_document(path: Path, image_dir: Path, limits: Limits | None = None) -> 
         )
     except subprocess.TimeoutExpired as error:
         raise DocumentTimeout(f"Reading the document took over {limits.seconds} s.") from error
+    if done.returncode == 4:
+        raise ocr.OcrUnavailable(done.stdout.decode())
     if done.returncode == 3:
         raise DocumentRejected(done.stdout.decode())
     if done.returncode != 0:
@@ -59,6 +61,9 @@ def _child(path: str, image_dir: str, options: str) -> int:
     except (DocumentRejected, Image.DecompressionBombError) as error:
         sys.stdout.write(str(error))
         return 3
+    except ocr.OcrUnavailable as error:
+        sys.stdout.write(str(error))
+        return 4
     sys.stdout.write(document.model_dump_json())
     return 0
 

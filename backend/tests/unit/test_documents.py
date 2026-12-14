@@ -91,3 +91,16 @@ def test_damaged_pdf(tmp_path: Path) -> None:
 def test_a_slow_parse_is_stopped(tmp_path: Path) -> None:
     with pytest.raises(DocumentTimeout):
         read_document(save(tmp_path, blank_pdf(1)), tmp_path / "pages", Limits(seconds=0))
+
+
+def test_a_missing_tesseract_is_not_called_a_damaged_file(
+    tmp_path: Path, case: Case, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from invoice_audit.documents.ocr import OcrUnavailable
+
+    pdf, _ = LAYOUTS["train"]["typewriter"](case.bill, random.Random(1), [])
+    image = scan.degrade(pdf, random.Random(5))
+    path = save(tmp_path, scan.as_jpeg(image, 85))
+    monkeypatch.setenv("PATH", str(tmp_path))  # no tesseract here
+    with pytest.raises(OcrUnavailable):
+        read_document(path, tmp_path / "pages")
