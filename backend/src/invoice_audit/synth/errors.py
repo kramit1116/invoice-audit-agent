@@ -7,13 +7,13 @@ compare the rules with themselves.
 import random
 from collections.abc import Callable
 from dataclasses import replace
-from datetime import timedelta
+from datetime import date, timedelta
 from decimal import Decimal
 
 from invoice_audit.domain.findings import Code
 from invoice_audit.gst.gstin import check_character
 from invoice_audit.gst.rates import load_rates
-from invoice_audit.synth.bill import BillLine, Case, Label
+from invoice_audit.synth.bill import Bill, BillLine, Case, Label
 from invoice_audit.synth.catalogue import SELLERS, make_gstin
 from invoice_audit.synth.world import CaseFactory, standard_rate
 
@@ -73,9 +73,8 @@ def tax_rate_wrong(case: Case, rng: random.Random, _: CaseFactory) -> Label:
     right = table.lookup(line.item.hsn, case.bill.day)
     assert right is not None  # noqa: S101 - every catalogue item is in the table
     allowed = {item.rate for item in right.rates}
-    other_period = table.lookup(
-        line.item.hsn, case.bill.day.replace(year=2025, month=6 if right.valid_to is None else 12)
-    )
+    other_day = date(2025, 6, 1) if right.valid_to is None else date(2025, 12, 1)
+    other_period = table.lookup(line.item.hsn, other_day)
     candidates = [item.rate for item in other_period.rates] if other_period else []
     wrong = next((rate for rate in candidates if rate not in allowed), None)
     if wrong is None:
@@ -120,22 +119,27 @@ def duplicate_exact(case: Case, _rng: random.Random, factory: CaseFactory) -> La
     return Label(Code.DUPLICATE_EXACT, None, case.bill.total)
 
 
+def _later_day(bill: Bill, days: int) -> date:
+    """Move the date, unless a tax rate changes in between: that would be a second error."""
+    later = bill.day + timedelta(days=days)
+    same = all(standard_rate(line.item, later) == line.rate for line in bill.lines)
+    return later if same else bill.day
+
+
 def duplicate_likely(case: Case, rng: random.Random, factory: CaseFactory) -> Label:
     """The same goods are billed again under a number that is a little different."""
     original = case.bill
     factory.register_copy(case, original)
     number = original.number
-    style = rng.choice(["suffix", "reissued"])
-    if style == "suffix" and len(number) <= 14:
+    if (rng.random() < 0.5 and len(number) <= 14) or not number[-1].isdigit():
         case.bill = replace(original, number=number + rng.choice(["A", "R", "-R"]))
     else:
-        digits = number[-1]
+        taken = {past.invoice_number for past in case.records.past_invoices}
+        others = [number[:-1] + digit for digit in "0123456789"]
         case.bill = replace(
             original,
-            number=number[:-1] + str((int(digits) + rng.randint(1, 8)) % 10)
-            if digits.isdigit()
-            else number + "A",
-            day=original.day + timedelta(days=rng.randint(1, 3)),
+            number=rng.choice([other for other in others if other not in taken]),
+            day=_later_day(original, rng.randint(1, 3)),
         )
     return Label(Code.DUPLICATE_LIKELY, None, case.bill.total)
 

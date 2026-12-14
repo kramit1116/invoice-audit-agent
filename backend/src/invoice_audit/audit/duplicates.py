@@ -17,6 +17,7 @@ class Duplicate:
     reasons: tuple[str, ...]
 
 
+_SAME_EVENT_DAYS = 3
 _LOOK_ALIKES = str.maketrans("OQILSBZG", "00115826")
 
 
@@ -29,7 +30,7 @@ def normalise_number(number: str) -> str:
     return ".".join(part.lstrip("0") or "0" if part.isdigit() else part for part in parts)
 
 
-def _number_was_altered(ours: str, theirs: str) -> bool:
+def _number_was_altered(ours: str, theirs: str, days: int) -> bool:
     """True for a changed separator, an added suffix or two swapped characters.
 
     Two consecutive serial numbers are also one character apart, so a different digit in the same
@@ -41,7 +42,9 @@ def _number_was_altered(ours: str, theirs: str) -> bool:
     short, long = sorted((left, right), key=len)
     if long.startswith(short) and re.fullmatch(r"[A-Z]{1,4}\d?", long[len(short) :]):
         return True
-    return sorted(left) == sorted(right) and Levenshtein.distance(left, right) == 2
+    # 1267 and 1276 can be two honest invoices nine apart, so a swap needs a date that agrees.
+    swapped = sorted(left) == sorted(right) and Levenshtein.distance(left, right) == 2
+    return swapped and days <= _SAME_EVENT_DAYS
 
 
 def find_duplicates(ctx: AuditContext) -> list[Duplicate]:
@@ -76,13 +79,13 @@ def _compare(ctx: AuditContext, inv: Invoice, past: PastInvoice) -> Duplicate | 
     if not same_total or days > ctx.tolerances.duplicate_days:
         return None
     reasons = ["same supplier", "same total"]
-    altered = _number_was_altered(inv.invoice_number, past.invoice_number)
+    altered = _number_was_altered(inv.invoice_number, past.invoice_number, days)
     if altered:
         reasons.append(f"number differs only slightly ({past.invoice_number})")
     same_order = inv.po_number is not None and inv.po_number == past.order_number
     if same_order:
         reasons.append("same purchase order")
     reasons.append("same date" if days == 0 else f"dated {days} days apart")
-    if altered or (same_order and days <= 3):
+    if altered or (same_order and days <= _SAME_EVENT_DAYS):
         return Duplicate(past, False, tuple(reasons))
     return None
