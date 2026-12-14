@@ -119,8 +119,11 @@ How to read this:
 Reproduce: `cd backend && uv run invoice-audit data --out ../data && uv run invoice-audit eval
 --reader rules --split test --data ../data --out ../results`. Rules and perfect rows ran on a 4-core
 cloud machine with Tesseract 5.3.4. An earlier run of the same rules command on the laptop gave 158.3
-false alarms per 100 clean and 6.1% precision at the same recall, probably from a different
-Tesseract version and the rebuilt rate table; the difference is not investigated.
+false alarms per 100 clean and 6.1% precision at the same recall. The two runs differed in the
+machine, the Tesseract version and the rate table (the cloud run used a table that was rebuilt from
+memory and has since been replaced), so the cause of that 8-point gap was never isolated. The rules and
+perfect rows above were produced before the rate table was restored and are being rerun; treat them
+as stale until `results/` carries a newer date.
 
 ## Tested how
 
@@ -156,9 +159,8 @@ compose.yaml
 ## Limitations
 
 - Synthetic invoices only. Real paper has stamps, handwriting, folds and layouts this does not have.
-- The GST rate table was rebuilt from memory after the original file was lost, and has not been
-  checked against the official notifications. It covers about 30 headings. Treat the rates as
-  unverified. Services, imports, reverse charge, SEZ, credit notes and TDS are out of scope.
+- The GST rate table was built from the official notifications listed in `docs/gst-rules.md` and
+  covers only the headings the sample data uses (about 30). It is not tax advice. Services, imports, reverse charge, SEZ, credit notes and TDS are out of scope.
 - No model result on unseen layouts yet, and no Claude result at all.
 - One buying company, no multi-tenancy. Reading runs on a CPU, which is slow for a model.
 - The compose path is checked by CI, not yet by a person on a laptop.

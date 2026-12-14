@@ -32,3 +32,17 @@ def test_periods_of_each_heading_do_not_overlap_or_leave_gaps() -> None:
         for day in days:
             covering = [p for p in table._by_heading[heading] if p.covers(day)]
             assert len(covering) == 1, (heading, day)
+
+
+def test_headings_that_were_once_rebuilt_wrongly_match_the_official_table() -> None:
+    # Paints stayed at 18%, paper went from 12% to 18% (0% for exercise books), and lithium-ion
+    # accumulators were already 18% before the change.
+    assert rates_on("3208", date(2025, 9, 21)) == {Decimal(18)}
+    assert rates_on("4802", date(2025, 9, 22)) == {Decimal(18), Decimal(0)}
+    assert rates_on("8507", date(2025, 9, 21)) == {Decimal(28), Decimal(18)}
+    assert rates_on("8507", date(2025, 9, 22)) == {Decimal(18)}
+
+
+def test_headings_with_no_official_source_have_no_answer() -> None:
+    for heading in ("3209", "8483"):
+        assert load_rates().lookup(heading, date(2025, 10, 1)) is None

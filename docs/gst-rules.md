@@ -7,13 +7,14 @@ Sources were read on 2026-12-14.
 
 ## Rates
 
-**Status of the table (read this first).** `rates.json` was never committed: the old `.gitignore`
-rule `data/` excluded it, so a fresh clone had no rate table and 27 tests failed. It was rebuilt in
-the cloud session on 2026-12-14 from the author's recollection of the September 2025 changes
-(28% to 18% for cement, paints, air conditioners and accumulators; 12% to 5% for paper and cartons;
-other headings unchanged). The session could not reach the official sites to check it. **Treat every
-rate as unverified until someone compares it with the sources below.** `.gitignore` now ignores only
-the top-level `/data/`.
+**Status of the table.** `rates.json` was once lost (the old `.gitignore` rule `data/` excluded it) and
+was rebuilt from memory for a few days. That version was wrong for headings 3208 (paints), 4802
+(paper) and 8507 (accumulators), and it added 3209, 4819 and 8483 without a source. On 2026-12-14 the
+table that was built from the official sources (listed below) was put back, and the three headings
+with no official source were removed: the rules now answer "cannot check" for them, and no sample
+item uses them. `tests/unit/test_rates.py` pins the three headings that were wrong. The table covers
+only the headings the sample data uses; a heading that is not in it is never judged. `.gitignore` now
+ignores only the top-level `/data/`.
 
 `backend/src/invoice_audit/gst/data/rates.json` holds rates as dated data: each HSN heading has periods
 with a start date, an end date and the allowed rates. Code never contains a rate.

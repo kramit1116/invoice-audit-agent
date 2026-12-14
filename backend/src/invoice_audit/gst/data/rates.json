@@ -1,107 +1,83 @@
 {
- "note": "Reconstructed table. NOT verified against the official notifications; see docs/gst-rules.md. Not tax advice.",
+ "note": "Not tax advice. Covers only the headings used by the sample data. See docs/gst-rules.md.",
  "sources": {
-  "gst2": "Notification 9/2025-Central Tax (Rate), effective 22 September 2025 (see docs/gst-rules.md)",
-  "pre": "Rates before 22 September 2025 (Notification 1/2017-Central Tax (Rate) as amended; see docs/gst-rules.md)"
+  "current": "Notification 9/2025-Central Tax (Rate), as amended to 31 March 2026",
+  "changed": "56th GST Council meeting press release, 3 September 2025, Annexures I and II",
+  "unchanged": "Not listed as changed in the 56th GST Council annexures, so the earlier rate is taken to be the same"
  },
  "headings": [
   {
    "heading": "2523",
-   "description": "Portland cement",
+   "description": "Portland cement and similar hydraulic cements",
    "periods": [
     {
      "from": "2025-04-01",
      "to": "2025-09-21",
-     "source": "pre",
      "rates": [
       {
        "rate": "28"
       }
-     ]
+     ],
+     "source": "changed"
     },
     {
      "from": "2025-09-22",
-     "source": "gst2",
      "rates": [
       {
        "rate": "18"
       }
-     ]
+     ],
+     "source": "current"
     }
    ]
   },
   {
    "heading": "3208",
-   "description": "Paints and varnishes, plastic base",
+   "description": "Paints and varnishes",
    "periods": [
     {
      "from": "2025-04-01",
      "to": "2025-09-21",
-     "source": "pre",
-     "rates": [
-      {
-       "rate": "28"
-      }
-     ]
-    },
-    {
-     "from": "2025-09-22",
-     "source": "gst2",
      "rates": [
       {
        "rate": "18"
       }
-     ]
-    }
-   ]
-  },
-  {
-   "heading": "3209",
-   "description": "Paints and varnishes, water base",
-   "periods": [
-    {
-     "from": "2025-04-01",
-     "to": "2025-09-21",
-     "source": "pre",
-     "rates": [
-      {
-       "rate": "28"
-      }
-     ]
+     ],
+     "source": "unchanged"
     },
     {
      "from": "2025-09-22",
-     "source": "gst2",
      "rates": [
       {
        "rate": "18"
       }
-     ]
+     ],
+     "source": "current"
     }
    ]
   },
   {
    "heading": "3402",
-   "description": "Washing and cleaning preparations",
+   "description": "Cleaning and surface-active preparations",
    "periods": [
     {
      "from": "2025-04-01",
      "to": "2025-09-21",
-     "source": "pre",
      "rates": [
       {
        "rate": "18"
       }
-     ]
+     ],
+     "source": "unchanged"
     },
     {
      "from": "2025-09-22",
-     "source": "gst2",
      "rates": [
       {
        "rate": "18"
       }
-     ]
+     ],
+     "source": "current"
     }
    ]
   },
@@ -112,196 +88,175 @@
     {
      "from": "2025-04-01",
      "to": "2025-09-21",
-     "source": "pre",
      "rates": [
       {
        "rate": "18"
       }
-     ]
+     ],
+     "source": "unchanged"
     },
     {
      "from": "2025-09-22",
-     "source": "gst2",
      "rates": [
       {
        "rate": "18"
       }
-     ]
+     ],
+     "source": "current"
     }
    ]
   },
   {
    "heading": "3917",
-   "description": "Plastic tubes and pipes",
+   "description": "Tubes, pipes and hoses of plastics",
    "periods": [
     {
      "from": "2025-04-01",
      "to": "2025-09-21",
-     "source": "pre",
      "rates": [
       {
        "rate": "18"
       }
-     ]
+     ],
+     "source": "unchanged"
     },
     {
      "from": "2025-09-22",
-     "source": "gst2",
      "rates": [
       {
        "rate": "18"
       }
-     ]
+     ],
+     "source": "current"
     }
    ]
   },
   {
    "heading": "3919",
-   "description": "Self-adhesive plastic plates and tapes",
+   "description": "Self-adhesive tape, sheet and film of plastics",
    "periods": [
     {
      "from": "2025-04-01",
      "to": "2025-09-21",
-     "source": "pre",
      "rates": [
       {
        "rate": "18"
       }
-     ]
+     ],
+     "source": "unchanged"
     },
     {
      "from": "2025-09-22",
-     "source": "gst2",
      "rates": [
       {
        "rate": "18"
       }
-     ]
+     ],
+     "source": "current"
     }
    ]
   },
   {
    "heading": "3923",
-   "description": "Plastic packing articles",
+   "description": "Articles of plastics for packing or conveyance of goods",
    "periods": [
     {
      "from": "2025-04-01",
      "to": "2025-09-21",
-     "source": "pre",
      "rates": [
       {
        "rate": "18"
       }
-     ]
+     ],
+     "source": "unchanged"
     },
     {
      "from": "2025-09-22",
-     "source": "gst2",
      "rates": [
       {
        "rate": "18"
       }
-     ]
+     ],
+     "source": "current"
     }
    ]
   },
   {
    "heading": "4802",
-   "description": "Uncoated paper and paperboard",
+   "description": "Uncoated paper for writing and printing",
    "periods": [
     {
      "from": "2025-04-01",
      "to": "2025-09-21",
-     "source": "pre",
      "rates": [
       {
        "rate": "12"
       }
-     ]
+     ],
+     "source": "changed"
     },
     {
      "from": "2025-09-22",
-     "source": "gst2",
      "rates": [
       {
-       "rate": "5"
-      }
-     ]
-    }
-   ]
-  },
-  {
-   "heading": "4819",
-   "description": "Cartons, boxes and cases of paper",
-   "periods": [
-    {
-     "from": "2025-04-01",
-     "to": "2025-09-21",
-     "source": "pre",
-     "rates": [
+       "rate": "18"
+      },
       {
-       "rate": "12"
+       "rate": "0",
+       "condition": "paper used for exercise books, graph books and notebooks"
       }
-     ]
-    },
-    {
-     "from": "2025-09-22",
-     "source": "gst2",
-     "rates": [
-      {
-       "rate": "5"
-      }
-     ]
+     ],
+     "source": "current"
     }
    ]
   },
   {
    "heading": "481910",
-   "description": "Corrugated paper cartons",
+   "description": "Cartons, boxes and cases of corrugated paper",
    "periods": [
     {
      "from": "2025-04-01",
      "to": "2025-09-21",
-     "source": "pre",
      "rates": [
       {
        "rate": "12"
       }
-     ]
+     ],
+     "source": "changed"
     },
     {
      "from": "2025-09-22",
-     "source": "gst2",
      "rates": [
       {
        "rate": "5"
       }
-     ]
+     ],
+     "source": "current"
     }
    ]
   },
   {
    "heading": "7318",
-   "description": "Screws, bolts, nuts, washers",
+   "description": "Screws, bolts, nuts, washers and similar, of iron or steel",
    "periods": [
     {
      "from": "2025-04-01",
      "to": "2025-09-21",
-     "source": "pre",
      "rates": [
       {
        "rate": "18"
       }
-     ]
+     ],
+     "source": "unchanged"
     },
     {
      "from": "2025-09-22",
-     "source": "gst2",
      "rates": [
       {
        "rate": "18"
       }
-     ]
+     ],
+     "source": "current"
     }
    ]
   },
@@ -312,21 +267,21 @@
     {
      "from": "2025-04-01",
      "to": "2025-09-21",
-     "source": "pre",
      "rates": [
       {
        "rate": "18"
       }
-     ]
+     ],
+     "source": "unchanged"
     },
     {
      "from": "2025-09-22",
-     "source": "gst2",
      "rates": [
       {
        "rate": "18"
       }
-     ]
+     ],
+     "source": "current"
     }
    ]
   },
@@ -337,229 +292,204 @@
     {
      "from": "2025-04-01",
      "to": "2025-09-21",
-     "source": "pre",
      "rates": [
       {
        "rate": "18"
       }
-     ]
+     ],
+     "source": "unchanged"
     },
     {
      "from": "2025-09-22",
-     "source": "gst2",
      "rates": [
       {
        "rate": "18"
       }
-     ]
+     ],
+     "source": "current"
     }
    ]
   },
   {
    "heading": "8205",
-   "description": "Hand tools",
+   "description": "Hand tools not elsewhere specified",
    "periods": [
     {
      "from": "2025-04-01",
      "to": "2025-09-21",
-     "source": "pre",
      "rates": [
       {
        "rate": "18"
       }
-     ]
+     ],
+     "source": "unchanged"
     },
     {
      "from": "2025-09-22",
-     "source": "gst2",
      "rates": [
       {
        "rate": "18"
       }
-     ]
+     ],
+     "source": "current"
     }
    ]
   },
   {
    "heading": "8301",
-   "description": "Locks and padlocks of base metal",
+   "description": "Padlocks and locks of base metal",
    "periods": [
     {
      "from": "2025-04-01",
      "to": "2025-09-21",
-     "source": "pre",
      "rates": [
       {
        "rate": "18"
       }
-     ]
+     ],
+     "source": "unchanged"
     },
     {
      "from": "2025-09-22",
-     "source": "gst2",
      "rates": [
       {
        "rate": "18"
       }
-     ]
+     ],
+     "source": "current"
     }
    ]
   },
   {
    "heading": "8414",
-   "description": "Air and vacuum pumps, fans",
+   "description": "Pumps, compressors and fans",
    "periods": [
     {
      "from": "2025-04-01",
      "to": "2025-09-21",
-     "source": "pre",
      "rates": [
       {
        "rate": "18"
       }
-     ]
+     ],
+     "source": "unchanged"
     },
     {
      "from": "2025-09-22",
-     "source": "gst2",
      "rates": [
       {
        "rate": "18"
       }
-     ]
+     ],
+     "source": "current"
     }
    ]
   },
   {
    "heading": "8415",
-   "description": "Air conditioning machines",
+   "description": "Air-conditioning machines",
    "periods": [
     {
      "from": "2025-04-01",
      "to": "2025-09-21",
-     "source": "pre",
      "rates": [
       {
        "rate": "28"
       }
-     ]
+     ],
+     "source": "changed"
     },
     {
      "from": "2025-09-22",
-     "source": "gst2",
      "rates": [
       {
        "rate": "18"
       }
-     ]
+     ],
+     "source": "current"
     }
    ]
   },
   {
    "heading": "8467",
-   "description": "Hand tools with self-contained motor",
+   "description": "Hand tools with a motor",
    "periods": [
     {
      "from": "2025-04-01",
      "to": "2025-09-21",
-     "source": "pre",
      "rates": [
       {
        "rate": "18"
       }
-     ]
+     ],
+     "source": "unchanged"
     },
     {
      "from": "2025-09-22",
-     "source": "gst2",
      "rates": [
       {
        "rate": "18"
       }
-     ]
+     ],
+     "source": "current"
     }
    ]
   },
   {
    "heading": "8482",
-   "description": "Ball or roller bearings",
+   "description": "Ball and roller bearings",
    "periods": [
     {
      "from": "2025-04-01",
      "to": "2025-09-21",
-     "source": "pre",
      "rates": [
       {
        "rate": "18"
       }
-     ]
+     ],
+     "source": "unchanged"
     },
     {
      "from": "2025-09-22",
-     "source": "gst2",
      "rates": [
       {
        "rate": "18"
       }
-     ]
-    }
-   ]
-  },
-  {
-   "heading": "8483",
-   "description": "Transmission shafts, bearing housings",
-   "periods": [
-    {
-     "from": "2025-04-01",
-     "to": "2025-09-21",
-     "source": "pre",
-     "rates": [
-      {
-       "rate": "18"
-      }
-     ]
-    },
-    {
-     "from": "2025-09-22",
-     "source": "gst2",
-     "rates": [
-      {
-       "rate": "18"
-      }
-     ]
+     ],
+     "source": "current"
     }
    ]
   },
   {
    "heading": "8504",
-   "description": "Transformers, chargers, power supplies",
+   "description": "Transformers, static converters and inductors",
    "periods": [
     {
      "from": "2025-04-01",
      "to": "2025-09-21",
-     "source": "pre",
      "rates": [
       {
        "rate": "18"
       },
       {
        "rate": "5",
-       "condition": "chargers for electric vehicles"
+       "condition": "chargers for electrically operated vehicles"
       }
-     ]
+     ],
+     "source": "unchanged"
     },
     {
      "from": "2025-09-22",
-     "source": "gst2",
      "rates": [
       {
        "rate": "18"
       },
       {
        "rate": "5",
-       "condition": "chargers for electric vehicles"
+       "condition": "chargers for electrically operated vehicles"
       }
-     ]
+     ],
+     "source": "current"
     }
    ]
   },
@@ -570,71 +500,129 @@
     {
      "from": "2025-04-01",
      "to": "2025-09-21",
-     "source": "pre",
      "rates": [
       {
        "rate": "28"
+      },
+      {
+       "rate": "18",
+       "condition": "lithium-ion accumulators"
       }
-     ]
+     ],
+     "source": "changed"
     },
     {
      "from": "2025-09-22",
-     "source": "gst2",
      "rates": [
       {
        "rate": "18"
       }
-     ]
+     ],
+     "source": "current"
+    }
+   ]
+  },
+  {
+   "heading": "8528",
+   "description": "Monitors and projectors",
+   "periods": [
+    {
+     "from": "2025-04-01",
+     "to": "2025-09-21",
+     "rates": [
+      {
+       "rate": "28"
+      },
+      {
+       "rate": "18",
+       "condition": "television sets and computer monitors up to 32 inches"
+      }
+     ],
+     "source": "changed"
+    },
+    {
+     "from": "2025-09-22",
+     "rates": [
+      {
+       "rate": "18"
+      }
+     ],
+     "source": "current"
     }
    ]
   },
   {
    "heading": "8536",
-   "description": "Switches, fuses, connectors up to 1000 V",
+   "description": "Switching and protecting apparatus up to 1,000 V",
    "periods": [
     {
      "from": "2025-04-01",
      "to": "2025-09-21",
-     "source": "pre",
      "rates": [
       {
        "rate": "18"
       }
-     ]
+     ],
+     "source": "unchanged"
     },
     {
      "from": "2025-09-22",
-     "source": "gst2",
      "rates": [
       {
        "rate": "18"
       }
-     ]
+     ],
+     "source": "current"
+    }
+   ]
+  },
+  {
+   "heading": "8537",
+   "description": "Boards, panels and cabinets for electric control",
+   "periods": [
+    {
+     "from": "2025-04-01",
+     "to": "2025-09-21",
+     "rates": [
+      {
+       "rate": "18"
+      }
+     ],
+     "source": "unchanged"
+    },
+    {
+     "from": "2025-09-22",
+     "rates": [
+      {
+       "rate": "18"
+      }
+     ],
+     "source": "current"
     }
    ]
   },
   {
    "heading": "8538",
-   "description": "Parts for switchgear",
+   "description": "Parts for apparatus of headings 8535 to 8537",
    "periods": [
     {
      "from": "2025-04-01",
      "to": "2025-09-21",
-     "source": "pre",
      "rates": [
       {
        "rate": "18"
       }
-     ]
+     ],
+     "source": "unchanged"
     },
     {
      "from": "2025-09-22",
-     "source": "gst2",
      "rates": [
       {
        "rate": "18"
       }
-     ]
+     ],
+     "source": "current"
     }
    ]
   },
@@ -645,21 +633,21 @@
     {
      "from": "2025-04-01",
      "to": "2025-09-21",
-     "source": "pre",
      "rates": [
       {
        "rate": "18"
       }
-     ]
+     ],
+     "source": "unchanged"
     },
     {
      "from": "2025-09-22",
-     "source": "gst2",
      "rates": [
       {
        "rate": "18"
       }
-     ]
+     ],
+     "source": "current"
     }
    ]
   },
@@ -670,46 +658,46 @@
     {
      "from": "2025-04-01",
      "to": "2025-09-21",
-     "source": "pre",
      "rates": [
       {
        "rate": "18"
       }
-     ]
+     ],
+     "source": "unchanged"
     },
     {
      "from": "2025-09-22",
-     "source": "gst2",
      "rates": [
       {
        "rate": "18"
       }
-     ]
+     ],
+     "source": "current"
     }
    ]
   },
   {
    "heading": "8547",
-   "description": "Insulating fittings",
+   "description": "Insulating fittings for electrical machines",
    "periods": [
     {
      "from": "2025-04-01",
      "to": "2025-09-21",
-     "source": "pre",
      "rates": [
       {
        "rate": "18"
       }
-     ]
+     ],
+     "source": "unchanged"
     },
     {
      "from": "2025-09-22",
-     "source": "gst2",
      "rates": [
       {
        "rate": "18"
       }
-     ]
+     ],
+     "source": "current"
     }
    ]
   },
@@ -720,21 +708,21 @@
     {
      "from": "2025-04-01",
      "to": "2025-09-21",
-     "source": "pre",
      "rates": [
       {
        "rate": "18"
       }
-     ]
+     ],
+     "source": "unchanged"
     },
     {
      "from": "2025-09-22",
-     "source": "gst2",
      "rates": [
       {
        "rate": "18"
       }
-     ]
+     ],
+     "source": "current"
     }
    ]
   }
