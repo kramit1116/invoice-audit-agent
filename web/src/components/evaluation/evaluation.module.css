@@ -1,0 +1,138 @@
+.page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2.25rem;
+  max-width: 76rem;
+  margin: 0 auto;
+  padding: 1.75rem 1.25rem 4rem;
+}
+
+.intro {
+  display: grid;
+  gap: 0.75rem;
+  max-width: 46rem;
+}
+
+.splits {
+  display: flex;
+}
+
+.splits button {
+  min-height: 2.5rem;
+  padding: 0.3rem 1rem;
+  border: 1px solid var(--rule-strong);
+  background: var(--sheet);
+}
+
+.splits button + button {
+  border-left: 0;
+}
+
+.splits button[aria-pressed="true"] {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: #fff;
+}
+
+.scroll {
+  overflow-x: auto;
+  margin-top: 0.75rem;
+  border: 1px solid var(--rule);
+  background: var(--sheet);
+}
+
+.table {
+  table-layout: fixed;
+  min-width: 46rem;
+}
+
+.table th,
+.table td {
+  padding: 0.5rem 0.9rem;
+  border-bottom: 1px solid var(--rule);
+  vertical-align: top;
+}
+
+.table tbody tr:last-child > * {
+  border-bottom: 0;
+}
+
+.table thead th {
+  color: var(--ink);
+  font-size: var(--s2);
+  font-weight: 640;
+  font-stretch: 92%;
+  vertical-align: bottom;
+}
+
+.table thead td {
+  width: 17rem;
+}
+
+.table tbody th {
+  position: sticky;
+  left: 0;
+  background: var(--sheet);
+  color: var(--ink);
+  font-size: var(--s2);
+  font-stretch: 100%;
+}
+
+.table tbody th span {
+  display: block;
+  font-size: var(--s1);
+  font-weight: 400;
+}
+
+.figure {
+  font-size: var(--s3);
+  font-weight: 600;
+}
+
+.value {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: var(--s1);
+}
+
+.extra {
+  color: var(--risk);
+  font-weight: 560;
+}
+
+.track {
+  display: block;
+  height: 6px;
+  margin-top: 0.25rem;
+  border-radius: 0 3px 3px 0;
+  background: #dde4ee;
+}
+
+.track > span {
+  display: block;
+  height: 100%;
+  border-radius: 0 3px 3px 0;
+  background: var(--stamp);
+}
+
+.runs {
+  display: grid;
+  gap: 0.3rem;
+  margin-top: 0.5rem;
+}
+
+@media (max-width: 600px) {
+  .page {
+    padding-inline: 1rem;
+  }
+
+  .table thead td {
+    width: 9.5rem;
+  }
+
+  .table th,
+  .table td {
+    padding-inline: 0.6rem;
+  }
+}
