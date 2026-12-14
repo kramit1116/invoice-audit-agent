@@ -117,7 +117,7 @@ def _accepts(name: str, text: str) -> bool:
     if name == "invoice_date":
         return normalise.parse_date(text) is not None
     if name == "place_of_supply":
-        return normalise.parse_state(text) is not None
+        return normalise.parse_place(text) is not None
     return normalise.parse_reference(text) is not None
 
 

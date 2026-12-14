@@ -15,7 +15,7 @@ from invoice_audit.domain.invoice import (
 )
 from invoice_audit.extraction import normalise
 from invoice_audit.extraction.grounding import Grounder
-from invoice_audit.extraction.repair import repair_rupee_signs
+from invoice_audit.extraction.repair import repair_scanned_amounts
 
 Parser = Callable[[str], Any]
 
@@ -26,7 +26,7 @@ _PARSERS: dict[str, tuple[str, Parser]] = {
     "invoice_number": ("invoice_number", normalise.parse_reference),
     "invoice_date": ("invoice_date", normalise.parse_date),
     "po_number": ("po_number", normalise.parse_reference),
-    "place_of_supply": ("place_of_supply", normalise.parse_state),
+    "place_of_supply": ("place_of_supply", normalise.parse_place),
     "description": ("description", normalise.parse_text),
     "hsn": ("hsn", normalise.parse_hsn),
     "quantity": ("quantity", normalise.parse_number),
@@ -101,7 +101,7 @@ def build_extraction(raw: RawInvoice, lines: Sequence[Line], reader: str) -> Ext
         invoice=Invoice(**values, lines=typed_lines), fields=fields, reader=reader
     )
     if scanned:
-        repair_rupee_signs(extraction)
+        repair_scanned_amounts(extraction)
     return extraction
 
 

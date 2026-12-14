@@ -1,69 +1,111 @@
-"""Undo one specific scanning error: a rupee sign read as a digit.
+"""Undo two scanning errors that change an amount by a factor: a rupee sign read as a digit, and a
+lost decimal point.
 
-Tesseract's English model has no '₹', so '₹4,950.00' often comes out as '24,950.00' or '74,950.00'.
-The printed arithmetic shows when that happened. A first digit is dropped only if the numbers do not
-agree as read, and agree exactly without it. The note stays on the field for the reviewer.
+Tesseract's English model has no '₹', so '₹4,950.00' can come out as '24,950.00'. Small print loses
+its points, so '31.75' can come out as '3175'. The printed arithmetic shows when that happened: a
+different reading is used only if the numbers do not agree as read and agree exactly with the fewest
+changes. The field keeps a note for the reviewer. An amount without a point that cannot be proved is
+marked unreadable instead of being trusted.
 """
 
 import re
-from collections.abc import Callable
+from collections.abc import Sequence
+from dataclasses import dataclass
 from decimal import Decimal
 from itertools import product
 
-from invoice_audit.domain.invoice import Extraction, FieldInfo, FieldStatus, InvoiceLine
-from invoice_audit.extraction.normalise import parse_paise, parse_unit_price
-from invoice_audit.money import multiply
+from invoice_audit.domain.invoice import Extraction, FieldInfo, FieldStatus, Invoice, InvoiceLine
+from invoice_audit.extraction.normalise import parse_number
+from invoice_audit.money import PAISE, multiply, percent_of, to_paise
 
-_LOOKS_LIKE_A_RUPEE_SIGN = re.compile(r"^\s*[2378](?=\d)")
-
-
-def _without_sign(raw: str | None) -> str | None:
-    if raw is None or not _LOOKS_LIKE_A_RUPEE_SIGN.match(raw):
-        return None
-    return _LOOKS_LIKE_A_RUPEE_SIGN.sub("", raw)
+_SIGN_AS_DIGIT = re.compile(r"^\s*[2378](?=\d)")
+_TWO_DECIMALS = re.compile(r"\d\.\d\d\b")
+_SIGN = "the first digit is taken to be the rupee sign"
+_POINT = "the decimal point was lost"
+_AMOUNTS = ("taxable_total", "cgst_amount", "sgst_amount", "igst_amount", "grand_total")
 
 
-def _options[T](
-    info: FieldInfo, value: T | None, parse: Callable[[str], T | None]
-) -> list[tuple[T, bool]]:
-    """The value as read and, when possible, the value without its first digit."""
-    options = [] if value is None else [(value, False)]
-    shorter = _without_sign(info.raw)
-    if shorter is not None and (parsed := parse(shorter)) is not None:
-        options.append((parsed, True))
-    return options
+@dataclass(frozen=True, slots=True)
+class _Reading:
+    """One way to read the printed text, in rupees."""
+
+    rupees: Decimal
+    changes: tuple[str, ...] = ()  # what must have gone wrong; empty means exactly as read
+
+    @property
+    def paise(self) -> int:
+        return to_paise(self.rupees)
 
 
-def _mark(info: FieldInfo) -> None:
-    info.status = FieldStatus.OK
-    info.note = f"Read as {info.raw}; the first digit is taken to be the rupee sign."
-
-
-def repair_rupee_signs(extraction: Extraction) -> None:
+def repair_scanned_amounts(extraction: Extraction) -> None:
+    if not _prints_decimals(extraction.fields):
+        return
     for index, line in enumerate(extraction.invoice.lines):
         _repair_line(extraction.fields, f"lines.{index}", line)
     _repair_totals(extraction)
+    _distrust_pointless_amounts(extraction)
+
+
+def _prints_decimals(fields: dict[str, FieldInfo]) -> bool:
+    return any(
+        info.raw and _TWO_DECIMALS.search(info.raw)
+        for path, info in fields.items()
+        if path.split(".")[-1] in {*_AMOUNTS, "unit_price", "taxable_value"}
+    )
+
+
+def _lost_its_point(info: FieldInfo) -> bool:
+    return bool(info.raw) and "." not in (info.raw or "") and info.status is FieldStatus.OK
+
+
+def _readings(info: FieldInfo) -> list[_Reading]:
+    """As read first, then the other ways this text could have come about."""
+    if info.raw is None or info.status is FieldStatus.MISSING:
+        return []
+    texts: list[tuple[str, tuple[str, ...]]] = [(info.raw, ())]
+    if _SIGN_AS_DIGIT.match(info.raw):
+        texts.append((_SIGN_AS_DIGIT.sub("", info.raw), (_SIGN,)))
+    readings = []
+    for text, changes in texts:
+        value = parse_number(text)
+        if value is None:
+            continue
+        readings.append(_Reading(value, changes))
+        if "." not in text:
+            readings.append(_Reading(value / 100, (*changes, _POINT)))
+    return readings
+
+
+def _accept(info: FieldInfo, reading: _Reading) -> None:
+    info.status = FieldStatus.OK
+    if reading.changes:
+        info.note = f"Read as {info.raw}; {' and '.join(reading.changes)}. The sums agree this way."
 
 
 def _repair_line(fields: dict[str, FieldInfo], path: str, line: InvoiceLine) -> None:
-    price_info, value_info = fields[f"{path}.unit_price"], fields[f"{path}.taxable_value"]
-    if line.quantity is None:
+    quantity = line.quantity
+    if quantity is None:
         return
-    prices = _options(price_info, line.unit_price_paise, parse_unit_price)
-    values = _options(value_info, line.taxable_value, parse_paise)
+    price_info, value_info = fields[f"{path}.unit_price"], fields[f"{path}.taxable_value"]
     agreeing = [
         (price, value)
-        for price, value in product(prices, values)
-        if multiply(Decimal(line.quantity), price[0]) == value[0]
+        for price, value in product(_readings(price_info), _readings(value_info))
+        if multiply(quantity, price.rupees * PAISE) == value.paise
     ]
-    if len(agreeing) != 1:
+    fewest = min((_changes(pair) for pair in agreeing), default=0)
+    simplest = [pair for pair in agreeing if _changes(pair) == fewest]
+    if len(simplest) != 1:
         return
-    (price, price_changed), (value, value_changed) = agreeing[0]
-    line.unit_price_paise, line.taxable_value = price, value
-    if price_changed:
-        _mark(price_info)
-    if value_changed:
-        _mark(value_info)
+    if fewest == 0 and _lost_its_point(price_info) and _lost_its_point(value_info):
+        return  # both lost it: the sum agrees by itself and proves nothing
+    price, value = simplest[0]
+    line.unit_price_paise, line.taxable_value = price.rupees * PAISE, value.paise
+    _accept(price_info, price)
+    _accept(value_info, value)
+
+
+def _changes(pair: tuple[_Reading, _Reading]) -> int:
+    return len(pair[0].changes) + len(pair[1].changes)
 
 
 def _repair_totals(extraction: Extraction) -> None:
@@ -72,17 +114,65 @@ def _repair_totals(extraction: Extraction) -> None:
     if not values or any(value is None for value in values):
         return
     line_sum = sum(value for value in values if value is not None)
-    _choose(extraction, "taxable_total", line_sum)
-    tax = invoice.tax_total
-    if tax is not None:
-        _choose(extraction, "grand_total", line_sum + tax + (invoice.round_off or 0))
+    _choose(extraction, "taxable_total", [line_sum])
+    _repair_taxes(extraction)
+    if invoice.tax_total is not None:
+        _choose(
+            extraction, "grand_total", [line_sum + invoice.tax_total + (invoice.round_off or 0)]
+        )
 
 
-def _choose(extraction: Extraction, name: str, expected: int) -> None:
-    info, current = extraction.fields[name], getattr(extraction.invoice, name)
-    if current == expected:
+def _repair_taxes(extraction: Extraction) -> None:
+    invoice = extraction.invoice
+    tax = _expected_tax(invoice)
+    if tax is None:
         return
-    for value, changed in _options(info, current, parse_paise):
-        if changed and value == expected:
-            setattr(extraction.invoice, name, value)
-            _mark(info)
+    _choose(extraction, "igst_amount", range(tax - 1, tax + 2))
+    half = tax // 2
+    for name in ("cgst_amount", "sgst_amount"):
+        _choose(extraction, name, range(half - 1, half + 3))
+
+
+def _expected_tax(invoice: Invoice) -> int | None:
+    both = (invoice.cgst_rate or Decimal(0)) + (invoice.sgst_rate or Decimal(0))
+    summary_rate = invoice.igst_rate or (both or None)
+    total = 0
+    for line in invoice.lines:
+        rate = line.gst_rate if line.gst_rate is not None else summary_rate
+        if rate is None or line.taxable_value is None:
+            return None
+        total += percent_of(line.taxable_value, rate)
+    return total
+
+
+def _choose(extraction: Extraction, name: str, expected: Sequence[int]) -> None:
+    info = extraction.fields[name]
+    current = getattr(extraction.invoice, name)
+    if current is None or current in expected:
+        return
+    for reading in _readings(info):
+        if reading.changes and reading.paise in expected:
+            setattr(extraction.invoice, name, reading.paise)
+            _accept(info, reading)
+            return
+
+
+def _distrust_pointless_amounts(extraction: Extraction) -> None:
+    """Every other amount on this page has two decimals, so this one was not read correctly."""
+
+    def doubt(path: str) -> bool:
+        info = extraction.fields[path]
+        if not _lost_its_point(info) or info.note:
+            return False
+        info.status = FieldStatus.UNREADABLE
+        info.note = "The decimal point could not be read."
+        return True
+
+    for name in _AMOUNTS:
+        if doubt(name):
+            setattr(extraction.invoice, name, None)
+    for index, line in enumerate(extraction.invoice.lines):
+        if doubt(f"lines.{index}.unit_price"):
+            line.unit_price_paise = None
+        if doubt(f"lines.{index}.taxable_value"):
+            line.taxable_value = None

@@ -96,6 +96,8 @@ def parse_gstin(text: str, *, scanned: bool = False) -> str | None:
         return None
     if not scanned:
         return compact
+    if re.search(r"[0-9A-Z][^0-9A-Z\s-]+[0-9A-Z]", text.upper()):
+        return None  # a character in the middle was read as a bracket or similar
     if len(compact) == 15:
         return _fit_gstin(compact)
     if len(compact) == 16:
@@ -109,6 +111,11 @@ def parse_hsn(text: str) -> str | None:
     return digits if 4 <= len(digits) <= 8 else None
 
 
+def parse_place(text: str) -> str | None:
+    """A state. Text with a PIN code is an address from somewhere else on the page."""
+    return None if re.search(r"\b\d{6}\b", text) else parse_state(text)
+
+
 def parse_text(text: str) -> str | None:
     cleaned = " ".join(text.split()).strip(" :|")
     return cleaned or None
@@ -118,17 +125,3 @@ def parse_reference(text: str) -> str | None:
     """Invoice and order numbers: no spaces, upper case."""
     cleaned = re.sub(r"\s+", "", text).strip(":#|.").upper()
     return cleaned if any(char.isdigit() for char in cleaned) else None
-
-
-__all__ = [
-    "parse_date",
-    "parse_gstin",
-    "parse_hsn",
-    "parse_number",
-    "parse_paise",
-    "parse_rate",
-    "parse_reference",
-    "parse_state",
-    "parse_text",
-    "parse_unit_price",
-]

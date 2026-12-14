@@ -92,3 +92,24 @@ def test_a_wrong_sum_on_a_digital_page_is_never_changed() -> None:
         ]
     )
     assert build_extraction(raw, page, "test").invoice.lines[0].taxable_value == 2245_00
+
+
+def scanned(price: str, value: str) -> tuple[object, object, str | None]:
+    page = lines_of(f"Bolt  10  {price}  {value}", "Total  9.99", confidence=0.9)
+    raw = RawInvoice(
+        lines=[RawLine(quantity="10", unit_price=price, taxable_value=value)], grand_total="9.99"
+    )
+    extraction = build_extraction(raw, page, "test")
+    line = extraction.invoice.lines[0]
+    return line.unit_price_paise, line.taxable_value, extraction.fields["lines.0.unit_price"].note
+
+
+def test_a_lost_decimal_point_is_restored_when_the_sum_proves_it() -> None:
+    price, value, note = scanned("3175", "317.50")
+    assert (price, value) == (31_75, 317_50)
+    assert "decimal point was lost" in (note or "")
+
+
+def test_an_unproved_amount_without_a_point_is_not_trusted() -> None:
+    assert scanned("3175", "999.99")[0] is None
+    assert scanned("3175", "31750")[:2] == (None, None)
