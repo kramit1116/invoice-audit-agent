@@ -1,12 +1,16 @@
 """Stubbed responses only: nothing here calls the real API."""
 
+import json
 from decimal import Decimal
 from types import SimpleNamespace
 from typing import Any
 
+import anthropic
+import httpx2
 import pytest
 
 from invoice_audit.extraction.anthropic_provider import AnthropicProvider, Budget, BudgetExceeded
+from invoice_audit.extraction.model_reader import SCHEMA
 from invoice_audit.extraction.provider import Message, ProviderRefused
 
 
@@ -59,4 +63,42 @@ def test_stops_before_a_call_that_could_pass_the_limit() -> None:
 def test_a_refusal_is_not_trusted() -> None:
     provider, _ = make(StubClient(stop="refusal"))
     with pytest.raises(ProviderRefused):
+        provider.complete("s", [Message("user", "doc")], {})
+
+
+def count_unions(schema: Any) -> int:
+    if isinstance(schema, dict):
+        here = int("anyOf" in schema or isinstance(schema.get("type"), list))
+        return here + sum(count_unions(value) for value in schema.values())
+    return sum(count_unions(item) for item in schema) if isinstance(schema, list) else 0
+
+
+def test_the_invoice_schema_fits_the_limit_on_nullable_parameters() -> None:
+    client = StubClient()
+    provider, _ = make(client)
+    provider.complete("s", [Message("user", "doc")], SCHEMA)
+    call = client.calls[0]
+    assert count_unions(SCHEMA) > 16  # why the schema is changed at all
+    assert count_unions(call["output_config"]["format"]["schema"]) == 0
+    assert "empty string" in call["system"]
+
+
+def test_an_empty_string_comes_back_as_null() -> None:
+    reply = '{"po_number": "", "lines": [{"hsn": "", "unit": "Nos"}]}'
+    provider, _ = make(StubClient(reply))
+    answer = provider.complete("s", [Message("user", "doc")], SCHEMA)
+    assert json.loads(answer.text) == {"po_number": None, "lines": [{"hsn": None, "unit": "Nos"}]}
+
+
+def test_the_reason_for_a_rejected_request_is_kept() -> None:
+    client = StubClient()
+
+    def reject(**_: Any) -> Any:
+        response = httpx2.Response(400, request=httpx2.Request("POST", "https://api.example.test"))
+        body = {"error": {"type": "invalid_request_error", "message": "Schema is too complex"}}
+        raise anthropic.BadRequestError("bad", response=response, body=body)
+
+    client.messages.create = reject
+    provider, _ = make(client)
+    with pytest.raises(ProviderRefused, match="400: Schema is too complex"):
         provider.complete("s", [Message("user", "doc")], {})
