@@ -21,3 +21,4 @@ playwright-report/
 *.log
 next-env.d.ts
 *.tmp.mjs
+.auth/
