@@ -73,6 +73,14 @@ def _api(args: argparse.Namespace) -> int:
     return 0
 
 
+def _openapi(args: argparse.Namespace) -> int:
+    from invoice_audit.api.app import create_app
+
+    schema = json.dumps(create_app().openapi(), indent=1, ensure_ascii=False)
+    args.out.write_text(schema + "\n", "utf-8")
+    return 0
+
+
 def _worker(_: argparse.Namespace) -> int:
     from invoice_audit.runtime import run_worker
 
@@ -139,6 +147,10 @@ def main() -> int:
     api.add_argument("--host", default="127.0.0.1")
     api.add_argument("--port", type=int, default=8000)
     api.set_defaults(run=_api)
+
+    openapi = commands.add_parser("openapi", help="write the API description for the web client")
+    openapi.add_argument("--out", type=Path, default=root / "web/openapi.json")
+    openapi.set_defaults(run=_openapi)
 
     user = commands.add_parser("add-user", help="add an account")
     user.add_argument("email")

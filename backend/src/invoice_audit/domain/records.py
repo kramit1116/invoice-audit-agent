@@ -3,15 +3,17 @@
 from datetime import date
 from decimal import Decimal
 
-from pydantic import BaseModel, Field
+from pydantic import Field
+
+from invoice_audit.domain.base import Model
 
 
-class Supplier(BaseModel):
+class Supplier(Model):
     gstin: str
     name: str
 
 
-class OrderLine(BaseModel):
+class OrderLine(Model):
     line_no: int
     description: str
     hsn: str
@@ -20,7 +22,7 @@ class OrderLine(BaseModel):
     unit_price_paise: Decimal
 
 
-class PurchaseOrder(BaseModel):
+class PurchaseOrder(Model):
     number: str
     supplier_gstin: str
     buyer_gstin: str
@@ -28,19 +30,19 @@ class PurchaseOrder(BaseModel):
     lines: list[OrderLine]
 
 
-class ReceiptLine(BaseModel):
+class ReceiptLine(Model):
     order_line_no: int
     quantity_accepted: Decimal
 
 
-class GoodsReceipt(BaseModel):
+class GoodsReceipt(Model):
     number: str
     order_number: str
     receipt_date: date
     lines: list[ReceiptLine]
 
 
-class PastInvoice(BaseModel):
+class PastInvoice(Model):
     """An invoice already in the register, with the quantity it billed per order line."""
 
     id: str
@@ -52,7 +54,7 @@ class PastInvoice(BaseModel):
     billed: dict[int, Decimal] = Field(default_factory=dict)
 
 
-class Records(BaseModel):
+class Records(Model):
     """Everything the audit may look at for one invoice."""
 
     company_gstins: dict[str, str]  # GSTIN -> branch name

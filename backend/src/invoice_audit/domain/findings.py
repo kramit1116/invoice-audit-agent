@@ -2,7 +2,9 @@
 
 from enum import StrEnum
 
-from pydantic import BaseModel, Field
+from pydantic import Field
+
+from invoice_audit.domain.base import Model
 
 
 class Severity(StrEnum):
@@ -33,13 +35,13 @@ class Code(StrEnum):
     INSTRUCTION_TEXT = "text.instructions"
 
 
-class RecordRef(BaseModel):
+class RecordRef(Model):
     kind: str  # order, receipt, invoice, supplier, rate
     id: str
     label: str
 
 
-class Finding(BaseModel):
+class Finding(Model):
     code: Code
     severity: Severity
     title: str

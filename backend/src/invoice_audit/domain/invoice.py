@@ -8,6 +8,8 @@ from typing import Any
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from invoice_audit.domain.base import Model
+
 
 class RawLine(BaseModel):
     """One table row, exactly as printed."""
@@ -58,7 +60,7 @@ class RawInvoice(BaseModel):
                 yield name, getattr(self, name)
 
 
-class InvoiceLine(BaseModel):
+class InvoiceLine(Model):
     description: str | None = None
     hsn: str | None = None
     quantity: Decimal | None = None
@@ -68,7 +70,7 @@ class InvoiceLine(BaseModel):
     gst_rate: Decimal | None = None
 
 
-class Invoice(BaseModel):
+class Invoice(Model):
     """Typed values. All amounts are integer paise."""
 
     supplier_name: str | None = None
@@ -111,7 +113,7 @@ class FieldStatus(StrEnum):
     CORRECTED = "corrected"  # typed by a reviewer
 
 
-class Source(BaseModel):
+class Source(Model):
     """Where a value is printed. Box coordinates are fractions of the page."""
 
     page: int
@@ -119,7 +121,7 @@ class Source(BaseModel):
     text: str
 
 
-class FieldInfo(BaseModel):
+class FieldInfo(Model):
     raw: str | None = None
     status: FieldStatus
     source: Source | None = None
@@ -127,7 +129,7 @@ class FieldInfo(BaseModel):
     note: str | None = None
 
 
-class Extraction(BaseModel):
+class Extraction(Model):
     """The result of reading one document."""
 
     invoice: Invoice
