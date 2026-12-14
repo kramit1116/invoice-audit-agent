@@ -17,14 +17,20 @@ class Duplicate:
     reasons: tuple[str, ...]
 
 
+_LOOK_ALIKES = str.maketrans("OQILSBZG", "00115826")
+
+
 def normalise_number(number: str) -> str:
-    """'KS/25-26/0042' and 'KS-25-26-42' become the same string."""
-    parts = re.findall(r"[A-Z]+|\d+", number.upper())
+    """'KS/25-26/0042' and 'KS-25-26-42' become the same string.
+
+    Characters that a scan or a person mixes up (O and 0, I and 1) count as the same.
+    """
+    parts = re.findall(r"[A-Z]+|\d+", number.upper().translate(_LOOK_ALIKES))
     return ".".join(part.lstrip("0") or "0" if part.isdigit() else part for part in parts)
 
 
 def _number_was_altered(ours: str, theirs: str) -> bool:
-    """True for a changed separator, an added suffix or a letter/digit mix-up.
+    """True for a changed separator, an added suffix or two swapped characters.
 
     Two consecutive serial numbers are also one character apart, so a different digit in the same
     place does not count: regular suppliers send many invoices that differ in exactly that way.
@@ -35,10 +41,7 @@ def _number_was_altered(ours: str, theirs: str) -> bool:
     short, long = sorted((left, right), key=len)
     if long.startswith(short) and re.fullmatch(r"[A-Z]{1,4}\d?", long[len(short) :]):
         return True
-    mixed_up = str.maketrans("OQILSBZG", "00115826")
-    return left.translate(mixed_up) == right.translate(mixed_up) or (
-        sorted(left) == sorted(right) and Levenshtein.distance(left, right) == 2
-    )
+    return sorted(left) == sorted(right) and Levenshtein.distance(left, right) == 2
 
 
 def find_duplicates(ctx: AuditContext) -> list[Duplicate]:
