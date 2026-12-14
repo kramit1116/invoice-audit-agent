@@ -149,6 +149,7 @@ class InvoiceRow(Base):
     at_risk: Mapped[int] = mapped_column(BigInteger, server_default="0")
     finding_count: Mapped[int] = mapped_column(Integer, server_default="0")
     top_severity: Mapped[str | None]
+    headline: Mapped[str | None]  # title of the first finding
 
 
 class DocumentRow(Base):

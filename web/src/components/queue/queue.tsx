@@ -77,7 +77,7 @@ export function Queue() {
           <div className={styles.top}>
             <div>
               <h1>
-                {rupees(invoices.data?.waiting_at_risk ?? 0)}{" "}
+                {rupees(invoices.data?.waiting_at_risk ?? 0, { paise: false })}{" "}
                 <span className={styles.unit}>at risk</span>
               </h1>
               <p className="muted">in {plural(waiting, "invoice")} waiting for a decision</p>

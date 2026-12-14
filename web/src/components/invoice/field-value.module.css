@@ -34,6 +34,8 @@
 .input {
   min-width: 5.5rem;
   min-height: 2.25rem;
+  color: var(--ink);
+  font-size: var(--s2);
   padding: 0.2rem 0.45rem;
 }
 

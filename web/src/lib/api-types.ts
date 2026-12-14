@@ -611,6 +611,8 @@ export interface components {
             finding_count: number;
             /** Top Severity */
             top_severity: ("high" | "medium" | "low") | null;
+            /** Headline */
+            headline: string | null;
             /** Problem */
             problem: string | null;
             /** Revision */
@@ -699,6 +701,8 @@ export interface components {
             finding_count: number;
             /** Top Severity */
             top_severity: ("high" | "medium" | "low") | null;
+            /** Headline */
+            headline: string | null;
             /** Problem */
             problem: string | null;
         };

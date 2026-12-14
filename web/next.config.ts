@@ -6,6 +6,8 @@ const api = process.env.API_URL ?? "http://127.0.0.1:8000";
 const config: NextConfig = {
   output: "standalone",
   poweredByHeader: false,
+  agentRules: false, // do not write AGENTS.md into the repository
+  devIndicators: false,
   compress: false, // compression would hold back live events
   reactStrictMode: true,
   rewrites: async () => [{ source: "/api/:path*", destination: `${api}/api/:path*` }],

@@ -123,7 +123,9 @@ def test_killed_while_correcting(world: World, factory: CaseFactory, when: str) 
 
     invoice = world.invoice(invoice_id)
     assert (invoice.status, invoice.revision) == ("needs_review", 2)
-    assert invoice.supplier_name == "Corrected Name"
+    with world.sessions() as db:
+        corrected = db.get_one(ExtractionRow, (invoice_id, 2))
+    assert corrected.data["invoice"]["supplier_name"] == "Corrected Name"
     assert count(world, ExtractionRow) == 2
     assert count(world, Decision) == 1
 

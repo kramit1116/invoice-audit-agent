@@ -38,7 +38,7 @@ export function InvoiceTable({ rows, selected, showStatus }: Props) {
         {rows.map((row, index) => (
           <tr key={row.id} data-selected={index === selected || undefined}>
             <td className={styles.risk} data-none={row.at_risk === 0 || undefined}>
-              {row.at_risk > 0 ? rupees(row.at_risk) : "–"}
+              {row.at_risk > 0 ? rupees(row.at_risk, { paise: false }) : "–"}
             </td>
             <td className={styles.supplier}>
               <Link href={`/invoices/${row.id}`}>{row.supplier_name ?? row.file_name}</Link>
@@ -67,7 +67,10 @@ function Findings({ row }: { row: InvoiceSummary }) {
   if (row.finding_count === 0) return <span className={styles.clear}>Nothing found</span>;
   return (
     <span className={styles.severity} data-severity={row.top_severity}>
-      {plural(row.finding_count, "finding")}
+      {row.headline}
+      {row.finding_count > 1 && (
+        <span className={styles.more}> and {plural(row.finding_count - 1, "more", "more")}</span>
+      )}
     </span>
   );
 }

@@ -82,6 +82,11 @@
   font-weight: 560;
 }
 
+.more {
+  color: var(--ink-2);
+  font-weight: 400;
+}
+
 .clear {
   color: var(--clear);
 }

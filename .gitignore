@@ -19,3 +19,5 @@ models/
 data/
 storage/
 *.log
+next-env.d.ts
+*.tmp.mjs

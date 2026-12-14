@@ -87,6 +87,7 @@ def build_extraction(raw: RawInvoice, lines: Sequence[Line], reader: str) -> Ext
             status=status,
             source=match.source if match else None,
             confidence=match.confidence if match else None,
+            note=_gstin_note(name, text, value),
         )
         return value, match.line if match else None
 
@@ -103,6 +104,12 @@ def build_extraction(raw: RawInvoice, lines: Sequence[Line], reader: str) -> Ext
     if scanned:
         repair_scanned_amounts(extraction)
     return extraction
+
+
+def _gstin_note(name: str, text: str, value: Any) -> str | None:
+    if not name.endswith("_gstin") or value is None or value in text.upper().replace(" ", ""):
+        return None
+    return f"Scanned as {text}; look-alike characters were turned back."
 
 
 def _settle_line(

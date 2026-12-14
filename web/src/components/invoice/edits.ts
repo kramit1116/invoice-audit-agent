@@ -1,4 +1,5 @@
 import type { Corrections, InvoiceDetail } from "@/lib/api";
+import { rupees } from "@/lib/format";
 
 /** Text typed by the reviewer, by field path, plus rows to leave out. */
 export type Edits = { fields: Record<string, string>; removed: number[]; added: number };
@@ -16,6 +17,21 @@ export const LINE_FIELDS = [
 
 export function printedText(invoice: InvoiceDetail, path: string): string {
   return invoice.extraction?.fields[path]?.raw ?? "";
+}
+
+/** The text as read, or the repaired value when a note explains why it differs. */
+export function shownText(invoice: InvoiceDetail, path: string): string {
+  const raw = printedText(invoice, path);
+  if (!invoice.extraction?.fields[path]?.note) return raw;
+  const [part, index, name] = path.split(".");
+  const { invoice: values } = invoice.extraction;
+  if (part === "lines") {
+    const line = values.lines[Number(index)];
+    const paise = name === "unit_price" ? line?.unit_price_paise : line?.taxable_value;
+    return paise == null ? raw : rupees(Number(paise), { paise: true });
+  }
+  const value = values[path as keyof typeof values];
+  return typeof value === "number" ? rupees(value, { paise: true }) : String(value ?? raw);
 }
 
 export function changeField(edits: Edits, invoice: InvoiceDetail, path: string, text: string) {

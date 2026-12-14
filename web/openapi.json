@@ -2524,6 +2524,17 @@
       ],
       "title": "Top Severity"
      },
+     "headline": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Headline"
+     },
      "problem": {
       "anyOf": [
        {
@@ -2650,6 +2661,7 @@
      "at_risk",
      "finding_count",
      "top_severity",
+     "headline",
      "problem",
      "revision",
      "pages",
@@ -2893,6 +2905,17 @@
       ],
       "title": "Top Severity"
      },
+     "headline": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Headline"
+     },
      "problem": {
       "anyOf": [
        {
@@ -2919,6 +2942,7 @@
      "at_risk",
      "finding_count",
      "top_severity",
+     "headline",
      "problem"
     ],
     "title": "InvoiceSummary"

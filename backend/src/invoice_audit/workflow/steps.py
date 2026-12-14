@@ -256,6 +256,11 @@ class Steps:
                     at_risk=at_risk,
                     finding_count=len(findings),
                     top_severity=findings[0].severity if findings else None,
+                    headline=findings[0].title if findings else None,
+                    # The name on file reads better than capitals or a misread scan.
+                    supplier_name=context.supplier.name
+                    if context.supplier
+                    else extraction.invoice.supplier_name,
                 )
             )
             add_system_entry(

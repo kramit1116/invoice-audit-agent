@@ -1,5 +1,6 @@
 .page {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1.1rem;
   max-width: 82rem;
   margin: 0 auto;

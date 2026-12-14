@@ -1,6 +1,6 @@
 .view {
   display: grid;
-  grid-template-rows: auto auto 1fr auto;
+  grid-template: auto auto 1fr auto / minmax(0, 1fr);
   min-height: calc(100dvh - 3.4rem);
 }
 
@@ -46,6 +46,7 @@
 
 .audit {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1.75rem;
   align-content: start;
   padding: 1.25rem 1.5rem 2.5rem;
@@ -91,6 +92,7 @@
 
 @media (max-width: 600px) {
   .summary,
+  .switch,
   .audit {
     padding-inline: 1rem;
   }

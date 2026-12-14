@@ -2,7 +2,7 @@
 
 import type { InvoiceDetail } from "@/lib/api";
 import { fieldName } from "@/lib/format";
-import { changeField, type Edits, printedText } from "./edits";
+import { changeField, type Edits, printedText, shownText } from "./edits";
 import styles from "./field-value.module.css";
 
 export type FieldProps = {
@@ -59,7 +59,7 @@ export function FieldValue({
         <span className={styles.doubt}>{doubt}</span>
       ) : info?.source ? (
         <button type="button" onClick={() => onSelect(path)} title="Show on the document">
-          {info.raw}
+          {shownText(invoice, path)}
         </button>
       ) : (
         <span>{info?.raw ?? "–"}</span>

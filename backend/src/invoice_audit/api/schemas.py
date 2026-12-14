@@ -56,6 +56,7 @@ class InvoiceSummary(BaseModel):
     at_risk: int
     finding_count: int
     top_severity: Literal["high", "medium", "low"] | None
+    headline: str | None
     problem: str | None
 
 
