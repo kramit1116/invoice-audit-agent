@@ -80,8 +80,8 @@ def test_a_field_cleared_by_a_correction_is_reported_as_unread(field: str) -> No
 def test_round_off_limit_is_fifty_paise(round_off: int, flagged: bool) -> None:
     extraction, records = paid_before()
     invoice = extraction.invoice
-    invoice.round_off = round_off
     invoice.grand_total = (invoice.grand_total or 0) + round_off - (invoice.round_off or 0)
+    invoice.round_off = round_off
     results = run_rules(AuditContext(extraction, records))
     titles = [f.title for group in results.values() for f in group if "Round-off" in f.title]
     assert bool(titles) is flagged
