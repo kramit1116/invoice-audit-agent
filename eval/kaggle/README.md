@@ -1,37 +1,28 @@
-# Full local-model evaluation on Kaggle
+# Evaluation on a Kaggle GPU
 
-Status: **written, not run on a GPU.** The only part checked is `--smoke` (see the end), on a CPU.
-The model download names, the CUDA build of `llama-cpp-python` and the server flags are untested
-here. Expect to fix small things on the first run.
+Runs every reader that needs no paid API (perfect, rules, local model, cascade) on the dev and test
+splits, and the local model on the prompt-injection split. One T4 is used.
 
-Steps (the lead runs these; they need the Kaggle CLI and a Kaggle account):
-
-1. Make the dataset that holds the code:
+1. Pack the repository with its history, so that each result file can name the commit:
 
    ```
-   mkdir -p /tmp/ds && git archive --format=tar.gz -o /tmp/ds/repo.tar.gz claude/build-finish
+   mkdir -p /tmp/ds && git bundle create /tmp/ds/repo.bundle HEAD
    cp eval/kaggle/dataset-metadata.json /tmp/ds/
+   ```
+
+2. Replace `REPLACE_WITH_KAGGLE_USERNAME` in both metadata files (in a copy; do not commit it), then:
+
+   ```
    kaggle datasets create -p /tmp/ds        # private by default
-   ```
-
-2. Replace `REPLACE_WITH_KAGGLE_USERNAME` in `kernel-metadata.json`, then push the private notebook
-   (GPU and internet are switched on in that file):
-
-   ```
    kaggle kernels push -p eval/kaggle
    kaggle kernels output <username>/invoice-audit-local-eval -p results-from-kaggle
    ```
 
-3. Check the JSON files, copy them into `results/`, and only then quote them in the README. The files
-   record the date, GPU name and commit because the eval command writes those itself.
+3. Check the JSON files, copy them into `results/`, and only then quote them in the README.
 
-What the script does: unpack the archive, install the package and Tesseract, build
-`llama-cpp-python` with CUDA, download the GGUF model, start its server, run
-`invoice-audit eval` for the `local` and `cascade` readers on the dev and test splits, and write
-`/kaggle/working/results/*.json`.
+The script builds llama.cpp at the tag the local model reader was developed against, and downloads
+`Qwen3.5-2B-Q4_K_M.gguf` at a fixed revision. An earlier version of this script used the server from
+`llama-cpp-python`; it was replaced before its first run because it is a different server from the one
+the reader was tested with.
 
-Model: `Qwen3.5-2B-Q4_K_M` from `unsloth/Qwen3.5-2B-GGUF` (change with `MODEL_REPO`, `MODEL_FILE`,
-`LOCAL_MODEL`). These names came from the earlier local run's notes, not from a fresh check.
-
-CPU check without a model (set `KAGGLE_WORKING` to a scratch folder): `python eval/kaggle/run_eval.py --smoke --repo .` generates the dev set and
-evaluates 5 invoices with the rules reader.
+CPU check without a model: `KAGGLE_WORKING=/tmp/k python eval/kaggle/run_eval.py --smoke --repo .`
