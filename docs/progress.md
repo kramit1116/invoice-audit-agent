@@ -1,33 +1,41 @@
 # Progress
 
-Working notes for whoever continues this. Newest state at the top of each section.
+Working notes for whoever continues this.
 
 ## Done
 
-- Design, GST sources, money, GSTIN and rate table.
-
-## Now
-
-- Local end-to-end slice: read a clean PDF, audit it, approve it.
+- Design, GST sources, money, GSTIN, dated rate table (unverified, see known problems).
+- Synthetic data generator (train, dev, test layouts, attack split), rules reader, local model reader,
+  cascade, evaluation runner.
+- Postgres schema and migrations, three database roles, LangGraph worker with leased jobs, crash test.
+- FastAPI service (sessions, roles, review, SSE), read-only MCP server, Next.js UI.
+- Compose file, CI workflow, browser tests, screenshots, README, design notes.
+- Claude provider with a hard 3 USD stop and stubbed tests.
+- Kaggle script and metadata for the GPU evaluation.
 
 ## Next
 
-1. Synthetic data generator, rules-only reader, local model reader.
-2. Postgres, worker with LangGraph, crash test, API, MCP server, UI.
-3. Full local evaluation.
-4. Claude as a third reader (only after the local slice works):
-   - off by default; a fresh clone must run with no keys;
-   - check model ids, prices and structured output in the official docs first;
-   - fixed small sample, synthetic invoices only, report accuracy, latency and real cost per invoice;
-   - estimate before each run and log the actual spend below;
-   - test that logs and traces never contain the key.
+1. Run `eval/kaggle/` (lead): gives local-model and cascade numbers on the test split. Copy the JSON
+   into `results/`, then replace the "pending" cells in the README.
+2. Check the CI run on the final commit; fix anything it shows in the image build.
+3. Compare `gst/data/rates.json` with the official notifications and remove the "unverified" notes.
+4. Optional paid run: `invoice-audit eval --reader claude --split dev --limit 20 --confirm` and log it
+   below.
+5. Fine-tuning data export for project 12: the generator already writes `train.jsonl` with labels.
 
 ## API spend (hard limit 3.00 USD for the whole project)
 
 | Date | Run | Invoices | Cost (USD) | Total so far |
 |---|---|---|---|---|
-| | none yet | 0 | 0.00 | 0.00 |
+| | none yet (no key available) | 0 | 0.00 | 0.00 |
 
 ## Known problems
 
-- None recorded yet.
+- Rate table rebuilt from memory; official sites were blocked. Unverified.
+- Rules reader reads none of the unseen-layout invoices correctly (by design of the experiment; the
+  model has to earn its place).
+- Local model and cascade have no test-split result yet.
+- Container images were never built outside CI.
+- A value copied from an injected note is found on the page and is not marked unsupported
+  (pinned by `test_injection.py`).
+- Rules false-alarm figures differ between the laptop run and the cloud run; not investigated.
