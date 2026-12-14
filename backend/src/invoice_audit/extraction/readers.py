@@ -9,7 +9,7 @@ from invoice_audit.domain.invoice import Extraction
 from invoice_audit.extraction.build import build_extraction
 from invoice_audit.extraction.doubts import doubtful_gstins, find_doubts
 from invoice_audit.extraction.model_reader import read_with_model
-from invoice_audit.extraction.provider import Completion, Provider
+from invoice_audit.extraction.provider import Completion, Provider, ProviderUnavailable
 from invoice_audit.extraction.rules_reader import read_with_rules
 
 
@@ -62,7 +62,12 @@ class CascadeReader:
         doubts = self._doubts(first.extraction)
         if doubts == 0:
             return first
-        second = self._model.read(lines)
+        try:
+            second = self._model.read(lines)
+        except ProviderUnavailable:
+            # A person can still work with what the rules found; every doubt is shown to them.
+            first.extraction.notes.append("The model was not available, so only rules were used.")
+            return first
         if self._doubts(second.extraction) <= doubts:
             return second
         first.calls = second.calls

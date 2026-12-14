@@ -1,6 +1,7 @@
 """Command line entry point: `invoice-audit <command>`."""
 
 import argparse
+import getpass
 import json
 import os
 import sys
@@ -49,6 +50,64 @@ def _eval(args: argparse.Namespace) -> int:
     return 0
 
 
+def _migrate(_: argparse.Namespace) -> int:
+    from invoice_audit.db.session import migrate
+
+    migrate(os.environ["OWNER_DATABASE_URL"])  # not a setting, so the API and worker never need it
+    print("database is up to date")
+    return 0
+
+
+def _api(args: argparse.Namespace) -> int:
+    import uvicorn
+
+    uvicorn.run(
+        "invoice_audit.api.app:create_app",
+        factory=True,
+        host=args.host,
+        port=args.port,
+        log_config=None,
+        access_log=False,
+        timeout_graceful_shutdown=5,  # live event streams would otherwise hold the process
+    )
+    return 0
+
+
+def _worker(_: argparse.Namespace) -> int:
+    from invoice_audit.runtime import run_worker
+
+    run_worker()
+    return 0
+
+
+def _mcp(_: argparse.Namespace) -> int:
+    from invoice_audit.db.session import make_engine
+    from invoice_audit.mcp_server.server import make_server
+    from invoice_audit.settings import get_settings
+
+    url = get_settings().mcp_database_url
+    if url is None:
+        print("APP_MCP_DATABASE_URL is not set", file=sys.stderr)
+        return 2
+    make_server(make_engine(url.get_secret_value())).run("stdio")
+    return 0
+
+
+def _add_user(args: argparse.Namespace) -> int:
+    from invoice_audit.runtime import add_user
+
+    password = os.environ.get("NEW_USER_PASSWORD") or getpass.getpass("Password: ")
+    print(add_user(args.email, args.name, args.role, password))
+    return 0
+
+
+def _seed(args: argparse.Namespace) -> int:
+    from invoice_audit.runtime import seed
+
+    print(seed(args.count))
+    return 0
+
+
 def main() -> int:
     os.environ.setdefault("OMP_THREAD_LIMIT", "1")  # several Tesseract processes, one thread each
     parser = argparse.ArgumentParser(prog="invoice-audit")
@@ -68,6 +127,28 @@ def main() -> int:
     evaluation.add_argument("--data", type=Path, default=root / "data")
     evaluation.add_argument("--out", type=Path, default=root / "results")
     evaluation.set_defaults(run=_eval)
+
+    for name, run, text in (
+        ("migrate", _migrate, "create or update the tables (needs OWNER_DATABASE_URL)"),
+        ("worker", _worker, "process invoices until stopped"),
+        ("mcp", _mcp, "run the read-only MCP server on standard input and output"),
+    ):
+        commands.add_parser(name, help=text).set_defaults(run=run)
+
+    api = commands.add_parser("api", help="run the HTTP API")
+    api.add_argument("--host", default="127.0.0.1")
+    api.add_argument("--port", type=int, default=8000)
+    api.set_defaults(run=_api)
+
+    user = commands.add_parser("add-user", help="add an account")
+    user.add_argument("email")
+    user.add_argument("--name", required=True)
+    user.add_argument("--role", choices=["reviewer", "admin"], default="reviewer")
+    user.set_defaults(run=_add_user)
+
+    sample = commands.add_parser("seed", help="load demo accounts, records and invoices")
+    sample.add_argument("--count", type=int, default=24)
+    sample.set_defaults(run=_seed)
 
     args = parser.parse_args()
     code: int = args.run(args)

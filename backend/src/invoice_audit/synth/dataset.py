@@ -34,6 +34,7 @@ class Plan:
     clean_share: float = 0.4
     scan_share: float = 0.4
     attacks: bool = False
+    layouts: tuple[str, ...] | None = None  # layout groups to use, when not those of the split
 
 
 @dataclass(slots=True)
@@ -79,7 +80,11 @@ def _error_plan(plan: Plan, rng: random.Random) -> list[tuple[Code, ...]]:
 def generate(plan: Plan, out: Path) -> Iterator[Sample]:
     rng = random.Random(plan.seed)  # noqa: S311 - repeatable data, not security
     factory = CaseFactory(plan.seed, plan.split)
-    layouts = LAYOUTS["train" if plan.attacks else plan.split]
+    layouts = {
+        name: draw
+        for group in plan.layouts or (plan.split,)
+        for name, draw in LAYOUTS[group].items()
+    }
     names = sorted(layouts)
     files = out / plan.split
     files.mkdir(parents=True, exist_ok=True)
@@ -144,5 +149,6 @@ PLANS = {
     "train": Plan("train", 300, seed=11),
     "dev": Plan("dev", 60, seed=22),
     "test": Plan("test", 150, seed=33),
-    "attack": Plan("attack", 30, seed=44, scan_share=0.0, attacks=True),
+    "attack": Plan("attack", 30, seed=44, scan_share=0.0, attacks=True, layouts=("train",)),
+    "demo": Plan("demo", 24, 2026, clean_share=0.3, scan_share=0.35, layouts=("train", "dev")),
 }
