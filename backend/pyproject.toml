@@ -1,0 +1,72 @@
+[project]
+name = "invoice-audit"
+version = "0.1.0"
+description = "Reads supplier invoices, checks them against orders, receipts and GST rules, and waits for a person to decide."
+requires-python = ">=3.13"
+license = "MIT"
+dependencies = [
+  "alembic>=1.20",
+  "argon2-cffi>=25.1",
+  "fastapi>=0.168",
+  "httpx>=0.28",
+  "langgraph>=1.3",
+  "langgraph-checkpoint-postgres>=3.3",
+  "mcp>=2.3",
+  "numpy>=2.3",
+  "opentelemetry-exporter-otlp-proto-http>=1.46",
+  "opentelemetry-instrumentation-fastapi>=0.67b0",
+  "opentelemetry-sdk>=1.46",
+  "pillow>=12",
+  "prometheus-client>=0.26",
+  "psycopg[binary,pool]>=3.3",
+  "pydantic>=2.14",
+  "pydantic-settings>=2.16",
+  "pypdfium2>=5.15",
+  "python-multipart>=0.0.34",
+  "rapidfuzz>=3.14",
+  "reportlab>=5.1",
+  "sqlalchemy>=2.1",
+  "structlog>=26.1",
+  "uvicorn>=0.56",
+]
+
+[project.scripts]
+invoice-audit = "invoice_audit.cli:main"
+
+[dependency-groups]
+dev = [
+  "hypothesis>=6.173",
+  "mypy>=2.4",
+  "pytest>=9.2",
+  "python-stdnum>=2.2",
+  "ruff>=0.17",
+]
+
+[build-system]
+requires = ["uv_build>=0.13,<0.14"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "invoice_audit"
+
+[tool.ruff]
+line-length = 100
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S", "C4", "SIM", "RUF", "PL", "PT", "DTZ", "T20"]
+ignore = ["PLR0913", "PLR2004", "RUF001", "RUF002", "RUF003"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "S105", "S106", "PLC0415"]
+
+[tool.mypy]
+strict = true
+files = ["src", "tests"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q --strict-markers"
+markers = [
+  "integration: needs Postgres (set TEST_DATABASE_URL)",
+]
