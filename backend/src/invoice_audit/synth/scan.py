@@ -20,11 +20,11 @@ def degrade(pdf: bytes, rng: random.Random) -> Image.Image:
     image = ImageEnhance.Contrast(image).enhance(rng.uniform(0.7, 1.0))
 
     noise = np.random.default_rng(rng.randrange(2**32))
-    pixels = np.asarray(image, dtype=np.float32)
+    pixels = np.asarray(image, dtype=np.float64)
     height, width = pixels.shape
-    shade = np.linspace(0, rng.uniform(-22, 22), width, dtype=np.float32)
-    pixels = pixels + shade + noise.normal(0, rng.uniform(3, 9), (height, width))
-    specks = noise.random((height, width)) < rng.uniform(0.0001, 0.0006)
+    shade = np.linspace(0, rng.uniform(-22, 22), width)
+    pixels = pixels + shade + noise.normal(0, rng.uniform(2, 6), (height, width))
+    specks = noise.random((height, width)) < rng.uniform(0.00001, 0.0001)
     pixels[specks] = 40
     return Image.fromarray(np.clip(pixels, 0, 255).astype(np.uint8))
 

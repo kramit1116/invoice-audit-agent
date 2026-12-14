@@ -65,13 +65,15 @@ def _group_words(words: list[Word]) -> list[list[Word]]:
 def _split_cells(words: list[Word], aspect: float) -> list[Cell]:
     """Start a new cell where the gap is clearly wider than a space.
 
-    Text height is the yardstick because it does not depend on the letters. `aspect` converts it to
-    a fraction of the page width.
+    Text height is the yardstick because it does not depend on the letters; `aspect` converts it to
+    a fraction of the page width. OCR boxes fit the ink, so they are shorter than font boxes.
     """
+    heights = sorted(word.height for word in words)
+    tall = heights[len(heights) * 3 // 4]
+    factor = 0.85 if words[0].confidence is None else 1.3
     cells = [Cell([words[0]])]
     for before, word in pairwise(words):
-        gap_limit = 0.75 * max(before.height, word.height) * aspect
-        if word.x0 - before.x1 > gap_limit:
+        if word.x0 - before.x1 > factor * tall * aspect:
             cells.append(Cell([word]))
         else:
             cells[-1].words.append(word)
