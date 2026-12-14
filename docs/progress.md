@@ -31,10 +31,9 @@ Working notes for whoever continues this.
 
 ## Known problems
 
-- `results/` was produced with the rebuilt table; rerun needed (see Next 3).
+- All results now come from one Kaggle run (commit 537311e, 2026-12-14); the claude row from an earlier run (5fdfe8e).
 - Rules reader reads none of the unseen-layout invoices correctly (by design of the experiment; the
   model has to earn its place).
-- Local model and cascade have no test-split result yet.
 - Container images are built only in CI, never by hand.
 - A value copied from an injected note is found on the page and is not marked unsupported
   (pinned by `test_injection.py`).
