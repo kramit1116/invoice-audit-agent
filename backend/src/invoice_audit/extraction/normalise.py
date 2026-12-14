@@ -44,6 +44,7 @@ def parse_unit_price(text: str) -> Decimal | None:
 def parse_date(text: str) -> date | None:
     """Day comes before month, as Indian invoices print it."""
     cleaned = re.sub(r"(?<=\d)(st|nd|rd|th)\b", "", text.strip(), flags=re.IGNORECASE)
+    cleaned = re.sub(r"(?<=\d)(?=[A-Za-z])|(?<=[A-Za-z])(?=\d)", "-", cleaned)  # '01Jan 2026'
     cleaned = re.sub(r"[\s./,-]+", "-", cleaned).strip("-")
     for style in _DATE_STYLES:
         try:
@@ -53,6 +54,12 @@ def parse_date(text: str) -> date | None:
         if _EARLIEST <= day < _LATEST:
             return day
     return None
+
+
+def parse_rate(text: str) -> Decimal | None:
+    """A tax percent. Anything above 50 is an amount from the wrong column."""
+    value = parse_number(text)
+    return value if value is not None and 0 <= value <= 50 else None
 
 
 # The GSTIN pattern says which positions are letters. A scan often confuses these pairs.
@@ -81,7 +88,8 @@ def parse_gstin(text: str, *, scanned: bool = False) -> str | None:
     For scans only, characters that the pattern rules out are turned back (a 2 where only Z fits).
     Tesseract also splits one letter into two now and then; a 16-character reading is shortened
     only if that gives a correct check character. Neither step can turn one valid number into
-    another, and a wrong digit stays wrong.
+    another, and a wrong digit stays wrong. A scan with any other length is a reading problem, not
+    proof of a wrong GSTIN, so it gives None.
     """
     compact = re.sub(r"[^0-9A-Z]", "", text.upper())
     if not 12 <= len(compact) <= 18:
@@ -92,8 +100,8 @@ def parse_gstin(text: str, *, scanned: bool = False) -> str | None:
         return _fit_gstin(compact)
     if len(compact) == 16:
         shorter = (_fit_gstin(compact[:i] + compact[i + 1 :]) for i in range(16))
-        return next((value for value in shorter if check_gstin(value).ok), compact)
-    return compact
+        return next((value for value in shorter if check_gstin(value).ok), None)
+    return None
 
 
 def parse_hsn(text: str) -> str | None:
@@ -118,6 +126,7 @@ __all__ = [
     "parse_hsn",
     "parse_number",
     "parse_paise",
+    "parse_rate",
     "parse_reference",
     "parse_state",
     "parse_text",

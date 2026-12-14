@@ -33,10 +33,10 @@ _PARSERS: dict[str, tuple[str, Parser]] = {
     "unit": ("unit", normalise.parse_text),
     "unit_price": ("unit_price_paise", normalise.parse_unit_price),
     "taxable_value": ("taxable_value", normalise.parse_paise),
-    "gst_rate": ("gst_rate", normalise.parse_number),
-    "cgst_rate": ("cgst_rate", normalise.parse_number),
-    "sgst_rate": ("sgst_rate", normalise.parse_number),
-    "igst_rate": ("igst_rate", normalise.parse_number),
+    "gst_rate": ("gst_rate", normalise.parse_rate),
+    "cgst_rate": ("cgst_rate", normalise.parse_rate),
+    "sgst_rate": ("sgst_rate", normalise.parse_rate),
+    "igst_rate": ("igst_rate", normalise.parse_rate),
     "taxable_total": ("taxable_total", normalise.parse_paise),
     "cgst_amount": ("cgst_amount", normalise.parse_paise),
     "sgst_amount": ("sgst_amount", normalise.parse_paise),
@@ -53,7 +53,6 @@ _NUMERIC = {
 }
 # Order matters inside a row: the widest text first, then numbers from the right.
 _LINE_ORDER = ("description", "hsn", "taxable_value", "gst_rate", "unit_price", "quantity", "unit")
-_OPTIONAL_SOURCE = {"unit", "gst_rate", "cgst_rate", "sgst_rate", "igst_rate"}
 
 
 def parse_field(name: str, text: str, *, scanned: bool = False) -> Any:
@@ -76,9 +75,9 @@ def build_extraction(raw: RawInvoice, lines: Sequence[Line], reader: str) -> Ext
         if text is None or not text.strip():
             fields[path] = FieldInfo(status=FieldStatus.MISSING)
             return None, None
-        match = grounder.find(text, near=near, numeric=name in _NUMERIC)
         value = parse_field(name, text, scanned=scanned)
-        if match is None and name not in _OPTIONAL_SOURCE:
+        match = grounder.find(text, near=near, numeric=name in _NUMERIC, claim=value is not None)
+        if match is None and name != "unit":  # a unit may be joined to its number, as in 40Nos
             # The text is not on the page, so its value is not used.
             fields[path] = FieldInfo(raw=text, status=FieldStatus.UNSUPPORTED)
             return None, None
@@ -95,9 +94,9 @@ def build_extraction(raw: RawInvoice, lines: Sequence[Line], reader: str) -> Ext
     for index, raw_line in enumerate(raw.lines):
         typed_lines.append(_settle_line(index, raw_line, settle))
     values: dict[str, Any] = {}
-    for name in RawInvoice.model_fields:
-        if name != "lines":
-            values[typed_name(name)], _ = settle(name, name, getattr(raw, name), None)
+    names = [name for name in RawInvoice.model_fields if name != "lines"]
+    for name in sorted(names, key=lambda name: name.endswith("_rate")):  # amounts before rates
+        values[typed_name(name)], _ = settle(name, name, getattr(raw, name), None)
     extraction = Extraction(
         invoice=Invoice(**values, lines=typed_lines), fields=fields, reader=reader
     )

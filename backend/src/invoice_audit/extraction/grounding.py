@@ -65,8 +65,14 @@ class Grounder:
         self._lines = lines
         self._used: set[int] = set()
 
-    def find(self, text: str, *, near: int | None = None, numeric: bool = False) -> Match | None:
-        """`near` is a line index to search from, so that a quantity is found in its own row."""
+    def find(
+        self, text: str, *, near: int | None = None, numeric: bool = False, claim: bool = True
+    ) -> Match | None:
+        """`near` is a line index to search from, so that a quantity is found in its own row.
+
+        `claim` marks the words as used. It is off for text that did not parse: an amount given in
+        place of a rate must not take the words away from the amount itself.
+        """
         key: Key = _number_key if numeric else _text_key
         wanted = key(text)
         if not wanted:
@@ -76,7 +82,7 @@ class Grounder:
         found = next((m for i in by_distance if (m := self._in_line(i, wanted, key))), None)
         if found is None and not numeric:
             found = self._fuzzy(text, wanted)
-        if found is not None:
+        if found is not None and claim:
             self._used.update(id(word) for word in found.words)
         return found
 
