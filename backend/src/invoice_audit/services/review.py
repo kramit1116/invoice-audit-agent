@@ -7,22 +7,22 @@ from typing import Literal
 from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 
-from invoice_audit.audit.context import financial_year
-from invoice_audit.audit.duplicates import normalise_number
 from invoice_audit.db.models import (
     AuditEntry,
     Decision,
     ExtractionRow,
     InvoiceRow,
     Job,
+    MatchRow,
     Payable,
 )
 from invoice_audit.domain.invoice import Extraction
+from invoice_audit.domain.records import Records
 from invoice_audit.extraction.corrections import Corrections, apply_corrections
 from invoice_audit.services.intake import Actor
 from invoice_audit.telemetry import DECISIONS
 from invoice_audit.workflow.jobs import enqueue
-from invoice_audit.workflow.steps import add_event
+from invoice_audit.workflow.steps import NotPayable, add_event, payment_key
 
 Action = Literal["approve", "reject", "correct"]
 
@@ -45,6 +45,10 @@ class ReasonNeeded(ReviewError):
 
 class AlreadyPaid(ReviewError):
     pass
+
+
+class MissingForPayment(ReviewError):
+    """The number or the date is not known, so the invoice cannot be approved yet."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -123,15 +127,18 @@ def decide(db: Session, invoice_id: uuid.UUID, request: Request, actor: Actor) -
 
 def _refuse_second_payment(db: Session, invoice: InvoiceRow) -> None:
     """A friendly early answer. The unique key on payables is what guarantees it."""
-    if invoice.invoice_number is None or invoice.invoice_date is None:
-        return
     stored = db.get_one(ExtractionRow, (invoice.id, invoice.revision))
-    gstin = Extraction.model_validate(stored.data).invoice.supplier_gstin
+    extraction = Extraction.model_validate(stored.data)
+    records = Records.model_validate(db.get_one(MatchRow, (invoice.id, invoice.revision)).records)
+    try:
+        supplier, number_key, year = payment_key(extraction.invoice, records, extraction)
+    except NotPayable as error:
+        raise MissingForPayment(str(error)) from error
     paid = db.scalar(
         select(Payable.invoice_id).where(
-            Payable.supplier_gstin == gstin,
-            Payable.number_key == normalise_number(invoice.invoice_number),
-            Payable.financial_year == financial_year(invoice.invoice_date),
+            Payable.supplier_gstin == supplier,
+            Payable.number_key == number_key,
+            Payable.financial_year == year,
         )
     )
     if paid is not None:

@@ -18,6 +18,7 @@ from invoice_audit.extraction.corrections import BadCorrection, Corrections
 from invoice_audit.services.review import (
     AlreadyPaid,
     Conflict,
+    MissingForPayment,
     ReasonNeeded,
     Request,
     decide,
@@ -242,3 +243,36 @@ def test_a_worker_that_lost_its_lease_writes_nothing(world: World, factory: Case
         steps.extract(invoice_id, 1)
     with world.sessions() as db:
         assert db.scalar(select(func.count()).select_from(ExtractionRow)) == 0
+
+
+def test_clearing_the_date_does_not_open_a_way_to_pay_twice(
+    world: World, factory: CaseFactory
+) -> None:
+    case = factory.make()
+    first, second = world.upload(case), world.upload(case, layout="ledger")
+    worker = world.worker()
+    while worker.run_once():
+        pass
+    send(world, first, Request("approve", world.invoice(first).version))
+    while worker.run_once():
+        pass
+    assert world.invoice(first).status == "approved"
+
+    send(
+        world,
+        second,
+        Request(
+            "correct",
+            world.invoice(second).version,
+            corrections=Corrections(fields={"invoice_date": None}),
+        ),
+    )
+    while worker.run_once():
+        pass
+    assert Code.DUPLICATE_LIKELY in codes(world, second, revision=2)
+    assert Code.FIELD_UNCERTAIN in codes(world, second, revision=2)
+    # Without a date there is no financial year, so the approval is refused, reason or not.
+    with pytest.raises(MissingForPayment):
+        send(world, second, Request("approve", world.invoice(second).version, reason="trust me"))
+    with world.sessions() as db:
+        assert db.scalar(select(func.count()).select_from(Payable)) == 1

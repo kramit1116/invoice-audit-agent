@@ -41,7 +41,7 @@ from invoice_audit.documents.limits import Limits
 from invoice_audit.documents.model import Document
 from invoice_audit.documents.reader import read_document
 from invoice_audit.domain.findings import Finding
-from invoice_audit.domain.invoice import Extraction
+from invoice_audit.domain.invoice import Extraction, Invoice
 from invoice_audit.domain.records import Records
 from invoice_audit.extraction.corrections import apply_corrections
 from invoice_audit.extraction.doubts import find_doubts
@@ -58,6 +58,35 @@ class LostLease(RuntimeError):
 
 class AlreadyPaid(RuntimeError):
     """This supplier, number and financial year already has a payment."""
+
+
+class NotPayable(RuntimeError):
+    """The invoice lacks a number or a date, so nothing could stop a second payment."""
+
+
+def payment_key(invoice: Invoice, records: Records, extraction: Extraction) -> tuple[str, str, str]:
+    """Supplier, number key and financial year: what makes a payment unique.
+
+    The early check in the review service and the payable use this one function, so they cannot
+    look for different suppliers. Raises NotPayable while the number or the date is unknown.
+    """
+    if invoice.invoice_number is None:
+        raise NotPayable("The invoice number is missing. Type it in before approving.")
+    if invoice.invoice_date is None:
+        raise NotPayable("The invoice date is missing. Type it in before approving.")
+    supplier = supplier_gstin(records, extraction) or invoice.supplier_gstin
+    return (
+        supplier or "unknown",
+        normalise_number(invoice.invoice_number),
+        financial_year(invoice.invoice_date),
+    )
+
+
+def supplier_gstin(records: Records, extraction: Extraction) -> str | None:
+    printed = extraction.invoice.supplier_gstin
+    if any(supplier.gstin == printed for supplier in records.suppliers):
+        return printed
+    return records.order.supplier_gstin if records.order else None
 
 
 def add_event(db: Session, invoice_id: uuid.UUID, kind: str, **data: Any) -> None:
@@ -184,12 +213,7 @@ class Steps:
             if supplier is not None:
                 self._register(db, invoice_id, supplier, extraction, records)
 
-    @staticmethod
-    def _supplier_gstin(records: Records, extraction: Extraction) -> str | None:
-        printed = extraction.invoice.supplier_gstin
-        if any(supplier.gstin == printed for supplier in records.suppliers):
-            return printed
-        return records.order.supplier_gstin if records.order else None
+    _supplier_gstin = staticmethod(supplier_gstin)
 
     @staticmethod
     def _register(
@@ -362,6 +386,11 @@ class Steps:
                 add_event(db, invoice_id, "status", status=status)
                 if status == "approved":
                     add_system_entry(db, invoice_id, "payable_created", revision=revision)
+        except NotPayable:
+            with self._transaction() as db:
+                db.get_one(Decision, decision_id).applied_at = func.now()
+                add_system_entry(db, invoice_id, "payment_refused", reason="number or date missing")
+            raise
         except IntegrityError as error:
             if "one_payment" not in str(error.orig):
                 raise
@@ -374,13 +403,13 @@ class Steps:
         extraction = self._extraction(db, invoice_id, revision)
         invoice = extraction.invoice
         records = self._records(db, invoice_id, revision)
-        supplier = self._supplier_gstin(records, extraction) or invoice.supplier_gstin
+        supplier, number_key, year = payment_key(invoice, records, extraction)
         db.add(
             Payable(
                 invoice_id=invoice_id,
-                supplier_gstin=supplier or "unknown",
-                number_key=normalise_number(invoice.invoice_number or str(invoice_id)),
-                financial_year=financial_year(invoice.invoice_date) if invoice.invoice_date else "",
+                supplier_gstin=supplier,
+                number_key=number_key,
+                financial_year=year,
                 amount=invoice.grand_total or 0,
             )
         )

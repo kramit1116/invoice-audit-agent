@@ -10,7 +10,13 @@ from starlette.exceptions import HTTPException
 
 from invoice_audit.documents.limits import DocumentRejected
 from invoice_audit.extraction.corrections import BadCorrection
-from invoice_audit.services.review import AlreadyPaid, Conflict, NotFound, ReasonNeeded
+from invoice_audit.services.review import (
+    AlreadyPaid,
+    Conflict,
+    MissingForPayment,
+    NotFound,
+    ReasonNeeded,
+)
 
 log = structlog.get_logger()
 
@@ -25,6 +31,7 @@ _KNOWN: dict[type[Exception], tuple[int, str]] = {
     NotFound: (404, "not_found"),
     Conflict: (409, "changed_by_someone_else"),
     AlreadyPaid: (409, "already_paid"),
+    MissingForPayment: (422, "missing_for_payment"),
     ReasonNeeded: (422, "reason_needed"),
     DocumentRejected: (422, "file_rejected"),
 }

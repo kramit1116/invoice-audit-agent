@@ -18,7 +18,7 @@ from opentelemetry.trace import Status, StatusCode
 from invoice_audit.documents.reader import DocumentTimeout
 from invoice_audit.extraction.provider import ProviderUnavailable
 from invoice_audit.telemetry import STEP_SECONDS, tracer
-from invoice_audit.workflow.steps import AlreadyPaid, Steps
+from invoice_audit.workflow.steps import AlreadyPaid, NotPayable, Steps
 
 
 class State(TypedDict, total=False):
@@ -88,6 +88,8 @@ def build_graph(steps: Steps, checkpointer: BaseCheckpointSaver[str]) -> Graph:
             steps.finalise(_invoice_id(state), state["revision"], decision)
         except AlreadyPaid:
             return Command(update={"problem": _ALREADY_PAID}, goto="open_review")
+        except NotPayable as error:
+            return Command(update={"problem": str(error)}, goto="open_review")
         return Command(goto="__end__")
 
     graph = StateGraph(State)
