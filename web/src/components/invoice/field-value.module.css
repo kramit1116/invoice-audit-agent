@@ -1,0 +1,46 @@
+.value {
+  display: inline-grid;
+}
+
+.value[data-align="right"] {
+  justify-items: end;
+}
+
+.value button {
+  padding: 0;
+  border: 0;
+  border-bottom: 1px dotted var(--rule-strong);
+  background: none;
+  text-align: inherit;
+  overflow-wrap: anywhere;
+}
+
+.value button:hover {
+  background: #fff3bf;
+}
+
+.doubt {
+  color: var(--hold);
+  font-weight: 560;
+}
+
+.hint {
+  max-width: 34ch;
+  color: var(--ink-2);
+  font-size: var(--s1);
+  line-height: 1.3;
+}
+
+.input {
+  min-width: 5.5rem;
+  min-height: 2.25rem;
+  padding: 0.2rem 0.45rem;
+}
+
+.input[data-align="right"] {
+  text-align: right;
+}
+
+.input[aria-invalid] {
+  border: 2px solid var(--risk);
+}

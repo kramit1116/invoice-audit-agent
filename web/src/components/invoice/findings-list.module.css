@@ -1,0 +1,95 @@
+.list {
+  display: grid;
+  margin-top: 0.6rem;
+  border: 1px solid var(--rule);
+  background: var(--sheet);
+}
+
+.finding {
+  position: relative;
+  display: grid;
+  gap: 0.25rem;
+  padding: 0.8rem 1rem 0.8rem 1.15rem;
+  border-left: 4px solid var(--rule-strong);
+}
+
+.finding + .finding {
+  border-top: 1px solid var(--rule);
+}
+
+.finding[data-severity="high"] {
+  border-left-color: var(--risk);
+}
+
+.finding[data-severity="medium"] {
+  border-left-color: #c98a00;
+}
+
+.finding[data-selected] {
+  background: #fff9df;
+}
+
+.finding > button:first-child {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+}
+
+/* The whole card selects the finding. */
+.finding > button:first-child::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.title {
+  font-size: 1rem;
+  font-weight: 640;
+}
+
+.amount {
+  color: var(--risk);
+  font-size: var(--s3);
+  font-weight: 640;
+  white-space: nowrap;
+}
+
+.evidence {
+  color: var(--ink-2);
+  font-size: var(--s1);
+}
+
+.severity {
+  font-weight: 620;
+}
+
+[data-severity="high"] .severity {
+  color: var(--risk);
+}
+
+[data-severity="medium"] .severity {
+  color: var(--hold);
+}
+
+.show {
+  display: none;
+  position: relative;
+  justify-self: start;
+  min-height: 2.5rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--stamp);
+  text-decoration: underline;
+}
+
+@media (max-width: 1000px) {
+  .show {
+    display: block;
+  }
+}

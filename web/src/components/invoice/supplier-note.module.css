@@ -1,0 +1,8 @@
+.note {
+  max-width: 68ch;
+  margin: 0.6rem 0;
+  padding: 0.9rem 1.1rem;
+  border: 1px solid var(--rule);
+  background: var(--sheet);
+  white-space: pre-line;
+}

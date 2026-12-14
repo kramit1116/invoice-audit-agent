@@ -1,0 +1,78 @@
+.document {
+  position: sticky;
+  top: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  height: 100dvh;
+  max-height: calc(100dvh - 4.2rem);
+  border-right: 1px solid var(--rule);
+  background: #dfe3dc;
+}
+
+.tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 2.75rem;
+  padding: 0.25rem 1rem;
+}
+
+.tools > div {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.tools button {
+  min-width: 3.75rem;
+  min-height: 2rem;
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius);
+  background: var(--sheet);
+}
+
+.frame {
+  overflow: auto;
+  padding: 0 1rem 1rem;
+}
+
+.none {
+  padding: 2rem 0;
+}
+
+.page {
+  position: relative;
+  margin-bottom: 1rem;
+}
+
+.page img {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: #fff;
+  box-shadow: 0 1px 4px rgb(24 38 43 / 25%);
+}
+
+.mark {
+  position: absolute;
+  box-sizing: content-box;
+  margin: -3px;
+  padding: 3px;
+  background: var(--marker);
+  box-shadow: 0 0 0 1px #8a6d00;
+  mix-blend-mode: multiply;
+}
+
+@media (max-width: 1000px) {
+  .document {
+    position: static;
+    height: auto;
+    max-height: none;
+    border: 0;
+  }
+
+  .frame {
+    max-height: 75dvh;
+  }
+}
