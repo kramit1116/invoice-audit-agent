@@ -34,7 +34,8 @@ The default reader is rules only, so no model and no API key are needed. Health 
 
 Status of this path: the compose file validates and every part was run directly from source in the
 cloud session that finished the project (see [Tested how](#tested-how)). The container images
-themselves are built by CI; they could not be built in that session.
+could not be built in that session; CI built them, ran `docker compose up` and passed the browser
+tests against the result (run 49259554941, all three jobs green).
 
 ## What is in it
 
@@ -134,7 +135,8 @@ Run in the cloud session that finished the project, against a local Postgres 16:
   and critical violations fail), approving an invoice with the keyboard, and the evaluation page. 5
   passed against the stack started from source.
 - Docker images: not built in that session (no route to ghcr.io or Debian mirrors). CI builds them with
-  `docker compose up --build` and runs the browser tests against them.
+  `docker compose up --build`, loads the demo data and runs the browser tests against them; that job
+  passed on the final commit of the branch.
 
 Continuous integration is `.github/workflows/ci.yml`. It uses no third-party actions, so nothing needs
 pinning, and its permissions are read-only.
@@ -159,7 +161,7 @@ compose.yaml
   unverified. Services, imports, reverse charge, SEZ, credit notes and TDS are out of scope.
 - No model result on unseen layouts yet, and no Claude result at all.
 - One buying company, no multi-tenancy. Reading runs on a CPU, which is slow for a model.
-- Images were not built outside CI; the compose path is checked by CI, not by a person on a laptop.
+- The compose path is checked by CI, not yet by a person on a laptop.
 - No real users, no production use and no load test. Latency numbers are single-invoice timings.
 - Not tax advice.
 
