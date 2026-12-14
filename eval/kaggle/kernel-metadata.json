@@ -1,0 +1,13 @@
+{
+  "id": "REPLACE_WITH_KAGGLE_USERNAME/invoice-audit-local-eval",
+  "title": "invoice-audit local model evaluation",
+  "code_file": "run_eval.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": "true",
+  "enable_gpu": "true",
+  "enable_internet": "true",
+  "dataset_sources": ["REPLACE_WITH_KAGGLE_USERNAME/invoice-audit-repo"],
+  "competition_sources": [],
+  "kernel_sources": []
+}
