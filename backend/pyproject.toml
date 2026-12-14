@@ -60,6 +60,7 @@ ignore = ["PLR0911", "PLR0912", "PLR0913", "PLR0917", "PLR2004", "RUF001", "RUF0
 [tool.ruff.lint.per-file-ignores]
 "src/invoice_audit/synth/layouts/*" = ["E501", "PLR0915"] # drawing code reads better as a list
 "src/invoice_audit/synth/catalogue.py" = ["E501"]
+"src/invoice_audit/db/migrations/versions/*" = ["E501"]
 "src/invoice_audit/cli.py" = ["T201", "PLC0415"] # prints for people; imports only what a command needs
 "tests/**" = ["S101", "S105", "S106", "S311", "PLC0415"]
 
