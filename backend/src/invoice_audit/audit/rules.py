@@ -87,6 +87,8 @@ def supplier_is_on_file(ctx: AuditContext) -> Iterable[Finding]:
     gstin = ctx.invoice.supplier_gstin
     if gstin is None or ctx.supplier is not None or not check_gstin(gstin).ok:
         return
+    if ctx.supplier_gstin_is_ours:  # reported as a reading problem instead
+        return
     yield Finding(
         code=Code.SUPPLIER_UNKNOWN,
         severity=Severity.MEDIUM,
@@ -136,10 +138,10 @@ def invoice_number_follows_rule_46(ctx: AuditContext) -> Iterable[Finding]:
 # --- tax ------------------------------------------------------------------------------------
 
 
-@rule("supplier_gstin", "buyer_gstin", "place_of_supply", TAXES)
+@rule("supplier_gstin", "buyer_gstin", "place_of_supply", TAXES, ORDER, SUPPLIERS)
 def tax_type_matches_place_of_supply(ctx: AuditContext) -> Iterable[Finding]:
     inv = ctx.invoice
-    seller = state_code(inv.supplier_gstin) if inv.supplier_gstin else None
+    seller = ctx.supplier_state
     place = inv.place_of_supply or (state_code(inv.buyer_gstin) if inv.buyer_gstin else None)
     if seller is None or place is None:
         return
@@ -628,6 +630,8 @@ def fields_were_read(ctx: AuditContext) -> Iterable[Finding]:
     ]
     if not ctx.invoice.lines:
         doubtful.append(("lines", FieldStatus.MISSING))
+    if ctx.supplier_gstin_is_ours:
+        doubtful.append(("supplier_gstin", FieldStatus.UNREADABLE))
     if not doubtful:
         return
     yield Finding(

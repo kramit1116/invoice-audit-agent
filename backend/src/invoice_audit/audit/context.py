@@ -8,6 +8,7 @@ from functools import cached_property
 from invoice_audit.audit.lines import LineMatch, match_lines
 from invoice_audit.domain.invoice import Extraction, Invoice
 from invoice_audit.domain.records import OrderLine, Records, Supplier
+from invoice_audit.gst.gstin import state_code
 from invoice_audit.gst.rates import RateTable, load_rates
 
 
@@ -38,6 +39,20 @@ class AuditContext:
         """The supplier on file with this GSTIN."""
         gstin = self.invoice.supplier_gstin
         return next((s for s in self.records.suppliers if s.gstin == gstin), None)
+
+    @property
+    def supplier_gstin_is_ours(self) -> bool:
+        """The reader mixed up the two parties, usually because a scan hid one number."""
+        return self.invoice.supplier_gstin in self.records.company_gstins
+
+    @property
+    def supplier_state(self) -> str | None:
+        """From the printed GSTIN, or from the order when the printed one cannot be used."""
+        printed = self.invoice.supplier_gstin
+        if printed is not None and not self.supplier_gstin_is_ours:
+            return state_code(printed)
+        order = self.records.order
+        return state_code(order.supplier_gstin) if order else None
 
     @cached_property
     def line_matches(self) -> tuple[LineMatch, ...]:
