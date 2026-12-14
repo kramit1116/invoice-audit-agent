@@ -138,3 +138,9 @@ def _plain(value: object) -> object:
 def load(path: Path) -> list[Sample]:
     with path.open(encoding="utf-8") as file:
         return [Sample(**json.loads(line)) for line in file]
+
+
+PLANS = {
+    "train": Plan("train", 300, seed=11),
+    "dev": Plan("dev", 60, seed=22),
+}
