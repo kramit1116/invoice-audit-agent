@@ -1,0 +1,143 @@
+# Design
+
+Status: written before the code, then updated as decisions changed. Section 9 lists what failed.
+
+## 1. The problem
+
+An accounts team pays suppliers from PDF and scanned invoices. Money leaks in a few well-known ways:
+the same invoice is paid twice, the billed quantity or price is above the purchase order, goods were
+billed but never received, or the GST is wrong. Checking by hand means comparing four documents for
+every invoice, so in practice only large invoices are checked.
+
+This system reads each invoice, compares it with the records the company already has, lists every
+problem with the evidence for it, and waits for a person to decide.
+
+Fixed assumptions:
+
+- One buying company, with more than one GST registration. Not multi-tenant.
+- Goods invoices in rupees. Services, imports, reverse charge, SEZ supplies, credit notes and TDS are
+  out of scope, and the rules say "cannot check" where they would need them.
+- This is a checking aid. It is not tax advice.
+
+## 2. The rule that shapes everything
+
+**The model only reads documents and drafts words. Plain code does all arithmetic, matching and
+decisions about money.**
+
+What follows from that:
+
+| Job | Done by | Why |
+|---|---|---|
+| Turn a page into text with positions | pdfium or Tesseract | deterministic, gives word boxes |
+| Say which text is the invoice number, the rate, ... | model or rules | layouts vary; this is the fuzzy part |
+| Turn `1,20,450.00` into 12045000 paise | code | one right answer |
+| Prove the value is on the page | code | a model can invent a plausible number |
+| Compare with the order, receipts, past invoices | code | must be repeatable and explainable |
+| Decide to pay | a person | accountability |
+
+The model returns strings copied from the document. Code looks each string up in the page words. A
+string that is not on the page has no source, and is reported as unsupported instead of trusted.
+
+## 3. Architecture
+
+```
+ browser --> Next.js --> FastAPI --> Postgres <-- worker (LangGraph)
+                |           |           ^             |
+                |           SSE <-- LISTEN/NOTIFY     +--> pdfium / Tesseract (sandboxed child process)
+                |                       ^             +--> llama.cpp server (optional)
+                |                       |
+ MCP client --> MCP server -- read-only database role
+```
+
+- **API**: auth, upload, reads, decisions, live events. Never calls the model.
+- **Worker**: claims jobs from Postgres and runs the graph.
+- **Postgres**: records, job queue, LangGraph checkpoints, event log, audit log.
+- **File store**: a directory keyed by SHA-256.
+
+## 4. Main choices and what was rejected
+
+**Postgres as the job queue** (`FOR UPDATE SKIP LOCKED`, leases) instead of Redis or Celery. The job
+row commits in the same transaction as the invoice row, so there is no moment where an upload exists
+without a job. Volume is thousands of invoices a day at most. Rejected: Celery (second system to
+run, at-least-once anyway), LangGraph Platform (hosted).
+
+**LangGraph for the workflow, domain tables for the data.** A checkpoint stores only ids and the next
+step. Extractions, findings and decisions live in ordinary tables with unique keys. Rejected: keeping
+the extraction inside graph state, because the UI, MCP server and reports would then read a library's
+private format.
+
+**Exactly-once effects through unique keys, not through hope.** LangGraph re-runs a node that was
+interrupted before its checkpoint was written. So each node must be safe to run twice: writes are
+`INSERT .. ON CONFLICT` on a natural key such as `(invoice_id, revision)`. A test kills the worker
+with SIGKILL before and after the write of every node.
+
+**A cascade: rules first, then the model only when needed.** Regular expressions and column detection
+are free and exact on layouts they understand. The model is slow on small hardware. The evaluation
+reports rules, model and cascade separately so that the model has to earn its place.
+
+**llama.cpp with a JSON schema grammar** instead of asking politely for JSON. Output always parses;
+validation then only has to deal with wrong content. Rejected: Ollama (wraps the same engine, less
+control over the grammar and the build), vLLM (needs more GPU memory than most laptops have), a
+vision model (a 2 to 4 billion parameter vision model is slower here and gives no word positions).
+
+**Integer paise** for money and `Decimal` for quantity and rate. Never float.
+
+**Three database roles.** The application role cannot update or delete the audit log. The MCP role can
+only `SELECT` from a few views. These hold even if the Python code has a bug.
+
+**Server-side sessions in an HttpOnly cookie** instead of JWTs in the browser. An admin can revoke a
+session at once, and scripts cannot read the token.
+
+**SSE instead of WebSocket.** Updates go one way only, reconnection is built into the browser, and it
+passes through ordinary proxies.
+
+## 5. Extraction
+
+1. Sniff the file type from its bytes. Enforce size, page count and pixel limits.
+2. Read words and boxes from the PDF text layer. If a page has too little text, render it, straighten
+   it and run Tesseract.
+3. Rebuild lines in reading order, keeping column gaps as spaces.
+4. Ask the provider for raw strings in a fixed schema.
+5. Ground each string to page words; normalise it with code.
+6. Validate. If something is wrong, ask the model once more with the list of problems.
+
+Parsing runs in a child process with memory and time limits because PDF parsers are the most exposed
+code here.
+
+## 6. Audit rules
+
+Each rule is a pure function of `AuditContext` (the invoice, the matched records, the rate table and
+the tolerances). It returns findings with: a code, severity, amount at risk in paise, the fields and
+records that support it, and the numbers used. Each rule also declares which fields it reads. When a
+reviewer corrects a field, only the rules that read it run again; a property test checks that this
+gives the same answer as running everything.
+
+Money at risk is not a plain sum. A duplicate invoice puts the whole total at risk, so other findings
+on it add nothing. On one line, "above ordered quantity" and "above received quantity" overlap, so
+the larger one counts.
+
+## 7. Human review
+
+Every invoice waits for a person, including clean ones. A decision carries the version the reviewer
+was looking at; if someone else acted first the API answers 409 and the screen reloads. Approving an
+invoice that has a high-severity finding needs a written reason. Posting an invoice for payment has a
+unique key on supplier, invoice number and financial year, so an exact duplicate cannot be posted
+twice even if a reviewer approves it.
+
+## 8. Untrusted text
+
+Document text can contain instructions aimed at the model. Defences, strongest first:
+
+1. The model has no tools, no database access, and no field for a decision. The schema has no place to
+   write "approve".
+2. Whatever it returns is only a claim about what the page says. Code grounds it and recomputes it.
+3. Approval needs a signed-in person.
+4. Text that looks like instructions is shown to the reviewer as a finding.
+
+Point 4 is a convenience. The first three are the security boundary. An attacker can still try to make
+the model misread a field; that is the same risk as a badly printed invoice and is caught by the same
+arithmetic and matching checks, or not at all. The evaluation measures it.
+
+## 9. What failed or changed
+
+(Filled in as work goes on.)
