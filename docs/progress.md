@@ -15,7 +15,7 @@ Working notes for whoever continues this.
 
 ## Next
 
-1. Run `eval/kaggle/` (lead): gives local-model and cascade numbers on the test split. Copy the JSON
+1. DONE 2026-12-14 (measure stage): `eval/kaggle/` results are in `results/`. (was: Run `eval/kaggle/`): gives local-model and cascade numbers on the test split. Copy the JSON
    into `results/`, then replace the "pending" cells in the README.
 2. CI (backend, web, stack with images and browser tests) was green on 25de4e6; recheck after changes.
 3. Rerun the rules, perfect, local and cascade evaluations with Tesseract and the restored rate table (lead; no Tesseract in the cloud session). The numbers in `results/` and the README predate the restored table.

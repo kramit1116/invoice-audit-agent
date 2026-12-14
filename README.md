@@ -82,30 +82,37 @@ Test split: 150 invoices, 60 clean, 102 injected errors.
 | Perfect reading (upper bound for the rules) | 100% | 100% | 0 | 100% | 150 of 150 |
 | Rules only | 14.7% | 6.4% | 150.0 | 33.0% | 0 of 150 |
 | Claude Haiku 5.5 (paid API, optional provider) | 98.0% | 95.2% | 6.7 | 99.7% | 71 of 150 |
-| Local model | pending | pending | pending | pending | pending |
-| Cascade | pending | pending | pending | pending | pending |
+| Local model (Qwen3.5-2B, 4-bit) | 83.3% | 42.3% | 85.0 | 92.9% | 8 of 150 |
+| Cascade (rules, then local model) | 82.3% | 42.4% | 85.0 | 92.7% | 8 of 150 |
 
-Development split (60 invoices, one layout, different from the test layouts), measured earlier on a
-Ryzen 5 5600H laptop at commit `b0239df` with `Qwen3.5-2B-Q4_K_M` under llama.cpp:
+Development split (60 invoices, one layout, different from the test layouts), same run and commit
+(`537311e`, 2026-12-14, Kaggle: 4 CPU threads for parsing, `Qwen3.5-2B-Q4_K_M` on a Tesla T4 under llama.cpp):
 
-| Reader | Errors found | Findings that are right | False alarms per 100 clean | Invoices read without a mistake | Median model seconds |
-|---|---|---|---|---|---|
-| Perfect reading | 100% | 100% | 0 | 60 of 60 | none |
-| Rules only (this repository's last run) | 100% | 83.7% | 16.7 | 53 of 60 | none |
-| Local model | 95.1% | 90.7% | 0 | 46 of 60 | 7.9 (p95 18.2) |
-| Cascade | 95.1% | 92.9% | 0 | 48 of 60 | 13.7 (p95 18.3) |
+| Reader | Errors found | Findings that are right | False alarms per 100 clean | Money at risk found | Invoices read without a mistake | Median model seconds |
+|---|---|---|---|---|---|---|
+| Perfect reading | 100% | 100% | 0 | 100% | 60 of 60 | none |
+| Rules only | 97.6% | 74.1% | 41.7 | 99.3% | 45 of 60 | none |
+| Local model | 92.7% | 71.7% | 37.5 | 84.7% | 37 of 60 | 5.5 (p95 12.8) |
+| Cascade | 97.6% | 75.5% | 37.5 | 99.3% | 45 of 60 | 9.9 (p95 13.2) |
 
 How to read this:
 
 - The audit rules are exact when reading is exact (the "perfect reading" rows). The weak point is
   reading unseen layouts, and the rules reader is bad at it: it reads none of the 150 test invoices
   correctly, so it raises a false alarm on every clean one. That is reported as it is.
-- The local model and cascade have **not** been run on the test split. That run needs a GPU and is
-  prepared in [eval/kaggle/](eval/kaggle/); until it is run the cells say pending.
-- The development rows are from an earlier commit and a different machine than the rules and perfect
-  rows, and the dev split was used while building, so treat it as a development number and not as a
-  claim about unseen invoices.
-- Reading time is for a CPU laptop. Tesseract parsing takes about 3.8 s a scanned page on the 4-core
+- On the unseen test layouts the local 2B model reads only 8 of 150 invoices without a mistake. It finds
+  83% of the injected errors but is wrong about half of what it reports (42% right) and raises a
+  false alarm on 85 of every 100 clean invoices, with 5 silent misses. The cascade does not help on
+  test: the rules reader is wrong on those layouts, so the cascade falls through to the same model
+  answers. This is a small model with one prompt version and one run; Claude Haiku (below) is far better
+  on the same split.
+- The development rows come from the same run as the test rows. The dev split was used while building,
+  so treat it as a development number and not as a claim about unseen invoices. The earlier laptop
+  numbers (commit `b0239df`) are superseded and removed.
+- Prompt-injection split (`attack`, 60 documents) with the local model: 100% of errors found, 81.6%
+  of findings right, 20.8 false alarms per 100 clean ([results/attack-local.json](results/attack-local.json));
+  this measures the audit, not whether the model obeyed the injected notes.
+- Model times are for a T4 GPU (`results/*-local.json`). Tesseract parsing takes about 3.8 s a scanned page on the 4-core
   machine of the last run and 0.5 s for a PDF with a text layer.
 - Claude (`claude-haiku-5-5`, 150 test invoices, run 2026-12-14 at commit `5fdfe8e`, raw file
   [results/test-claude.json](results/test-claude.json)): it found 98.0% of the injected errors, with 1

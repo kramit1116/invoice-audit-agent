@@ -2,12 +2,12 @@
  "split": "test",
  "reader": "perfect",
  "run": {
-  "date": "2026-12-14 09:53 UTC",
-  "commit": "b7f2776",
+  "date": "2026-12-14 13:18 UTC",
+  "commit": "537311e",
   "uncommitted_changes": false,
-  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+  "cpu": "Intel(R) Xeon(R) CPU @ 2.00GHz",
   "threads": 4,
-  "python": "3.13.18",
+  "python": "3.13.16",
   "tesseract": "tesseract 5.3.4",
   "parse_workers": 4
  },
@@ -22,8 +22,8 @@
    "false_alarms_per_100_clean": 0.0,
    "clean_invoices_with_a_false_alarm": 0,
    "invoices_sent_for_manual_reading": 0,
-   "money_at_risk_expected_paise": 157704966,
-   "money_at_risk_found_paise": 157704966,
+   "money_at_risk_expected_paise": 157899766,
+   "money_at_risk_found_paise": 157899766,
    "money_at_risk_found_share": 1.0,
    "by_error": {
     "duplicate.exact": {
@@ -150,8 +150,8 @@
    "false_alarms_per_100_clean": 0.0,
    "clean_invoices_with_a_false_alarm": 0,
    "invoices_sent_for_manual_reading": 0,
-   "money_at_risk_expected_paise": 105621407,
-   "money_at_risk_found_paise": 105621407,
+   "money_at_risk_expected_paise": 105831607,
+   "money_at_risk_found_paise": 105831607,
    "money_at_risk_found_share": 1.0,
    "by_error": {
     "duplicate.exact": {
@@ -278,8 +278,8 @@
    "false_alarms_per_100_clean": 0.0,
    "clean_invoices_with_a_false_alarm": 0,
    "invoices_sent_for_manual_reading": 0,
-   "money_at_risk_expected_paise": 52083559,
-   "money_at_risk_found_paise": 52083559,
+   "money_at_risk_expected_paise": 52068159,
+   "money_at_risk_found_paise": 52068159,
    "money_at_risk_found_share": 1.0,
    "by_error": {
     "duplicate.exact": {
@@ -786,14 +786,14 @@
  },
  "speed": {
   "parse_seconds_digital": {
-   "median": 0.57,
-   "p95": 0.71,
-   "max": 0.79
+   "median": 1.07,
+   "p95": 1.2,
+   "max": 1.28
   },
   "parse_seconds_scanned": {
-   "median": 3.68,
-   "p95": 4.51,
-   "max": 4.78
+   "median": 6.85,
+   "p95": 8.28,
+   "max": 8.46
   },
   "model_seconds": null,
   "invoices_that_used_the_model": 0,
