@@ -1,0 +1,28 @@
+.page {
+  display: grid;
+  align-content: start;
+  justify-content: center;
+  min-height: 100dvh;
+  padding: 14vh 1rem 2rem;
+}
+
+.sheet {
+  display: grid;
+  gap: 0.75rem;
+  width: min(25rem, calc(100vw - 2rem));
+  padding: 2rem;
+  border-top: 4px solid var(--stamp);
+  background: var(--sheet);
+}
+
+.form {
+  display: grid;
+  gap: 1rem;
+  margin-top: 0.75rem;
+}
+
+.form label {
+  display: grid;
+  gap: 0.25rem;
+  font-weight: 560;
+}

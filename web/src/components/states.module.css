@@ -1,0 +1,7 @@
+.state {
+  display: grid;
+  justify-items: start;
+  gap: 0.6rem;
+  max-width: 34rem;
+  padding: 2.5rem 1.25rem;
+}

@@ -1,0 +1,26 @@
+.status {
+  display: inline-block;
+  padding: 0.05rem 0.5rem;
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius);
+  font-size: var(--s1);
+  font-weight: 560;
+  white-space: nowrap;
+  background: var(--sheet);
+}
+
+.status[data-status="needs_review"] {
+  border-color: var(--stamp);
+  color: var(--stamp);
+}
+
+.status[data-status="approved"] {
+  border-color: var(--clear);
+  color: var(--clear);
+}
+
+.status[data-status="rejected"],
+.status[data-status="failed"] {
+  border-color: var(--risk);
+  color: var(--risk);
+}

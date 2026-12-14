@@ -1,0 +1,245 @@
+@import "@fontsource-variable/anek-latin/standard.css";
+
+/*
+ * Colours have jobs, not moods:
+ *   ink      text            paper/sheet  page and work surfaces
+ *   rule     hairlines       stamp        links, focus, the main action
+ *   risk     money at risk and high findings
+ *   hold     medium findings and unread fields
+ *   clear    approved, nothing found
+ *   marker   the highlight on the document, like a pen on paper
+ */
+:root {
+  --paper: #eff1ec;
+  --sheet: #ffffff;
+  --sheet-2: #f7f8f5;
+  --ink: #18262b;
+  --ink-2: #4c5c62;
+  --rule: #d3d9d2;
+  --rule-strong: #94a19b;
+  --stamp: #1d4a86;
+  --stamp-dark: #143660;
+  --stamp-wash: #e6edf6;
+  --risk: #a3271c;
+  --risk-wash: #f9e9e6;
+  --hold: #7a5000;
+  --hold-wash: #f7efda;
+  --clear: #23603a;
+  --clear-wash: #e4f0e6;
+  --marker: #ffd84d;
+
+  --s1: 0.8125rem;
+  --s2: 0.9375rem;
+  --s3: 1.125rem;
+  --s4: 1.5rem;
+  --s5: 2.125rem;
+
+  --radius: 3px;
+  color-scheme: light;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-family: "Anek Latin Variable", "Segoe UI", system-ui, sans-serif;
+  font-size: 100%;
+  font-variant-numeric: tabular-nums;
+  background: var(--paper);
+  color: var(--ink);
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  font-size: var(--s2);
+  line-height: 1.45;
+}
+
+h1,
+h2,
+h3,
+p,
+dl,
+dd,
+ol,
+ul,
+figure {
+  margin: 0;
+  padding: 0;
+}
+
+h1 {
+  font-size: var(--s4);
+  font-weight: 640;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+h2 {
+  font-size: var(--s3);
+  font-weight: 640;
+  line-height: 1.25;
+}
+
+h3 {
+  font-size: var(--s2);
+  font-weight: 640;
+}
+
+ul,
+ol {
+  list-style: none;
+}
+
+a {
+  color: var(--stamp);
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+table {
+  border-collapse: collapse;
+  width: 100%;
+}
+
+th {
+  font-size: var(--s1);
+  font-weight: 540;
+  font-stretch: 88%;
+  color: var(--ink-2);
+  text-align: left;
+}
+
+:focus-visible {
+  outline: 2px solid var(--stamp);
+  outline-offset: 2px;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 2.5rem;
+  padding: 0.3rem 0.95rem;
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius);
+  background: var(--sheet);
+  font-weight: 560;
+  text-decoration: none;
+  color: var(--ink);
+}
+
+.button:hover:not(:disabled) {
+  border-color: var(--ink);
+}
+
+.button:disabled {
+  color: var(--ink-2);
+  background: var(--sheet-2);
+}
+
+.primary {
+  background: var(--stamp);
+  border-color: var(--stamp);
+  color: #fff;
+}
+
+.primary:hover:not(:disabled) {
+  background: var(--stamp-dark);
+  border-color: var(--stamp-dark);
+}
+
+.danger {
+  border-color: var(--risk);
+  color: var(--risk);
+}
+
+.danger:hover:not(:disabled) {
+  background: var(--risk);
+  border-color: var(--risk);
+  color: #fff;
+}
+
+.field {
+  width: 100%;
+  min-height: 2.5rem;
+  padding: 0.35rem 0.6rem;
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius);
+  background: var(--sheet);
+}
+
+.number {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.muted {
+  color: var(--ink-2);
+}
+
+.small {
+  font-size: var(--s1);
+}
+
+.notice {
+  padding: 0.6rem 0.85rem;
+  border-left: 3px solid var(--hold);
+  background: var(--hold-wash);
+}
+
+.notice[data-tone="risk"] {
+  border-color: var(--risk);
+  background: var(--risk-wash);
+}
+
+kbd {
+  display: inline-block;
+  min-width: 1.4em;
+  padding: 0 0.35em;
+  border: 1px solid currentcolor;
+  border-radius: var(--radius);
+  font-family: inherit;
+  font-size: 0.75rem;
+  line-height: 1.5;
+  text-align: center;
+  opacity: 0.75;
+}
+
+.hidden-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
