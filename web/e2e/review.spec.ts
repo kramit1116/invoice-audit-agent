@@ -30,7 +30,7 @@ test("a reviewer approves an invoice with the keyboard and it leaves the waiting
 }) => {
   const rows = page.locator('a[href^="/invoices/"]');
   await expect(rows.first()).toBeVisible();
-  const before = await rows.count();
+  const href = await rows.first().getAttribute("href");
   await rows.first().click();
   await expect(page.getByRole("heading", { name: "Findings" })).toBeVisible();
   await page.getByRole("button", { name: /Approve/ }).click();
@@ -40,7 +40,7 @@ test("a reviewer approves an invoice with the keyboard and it leaves the waiting
   await page.keyboard.press("Control+Enter");
   await expect(page.getByText("Approved", { exact: true }).first()).toBeVisible();
   await page.goto("/queue");
-  await expect(page.locator('a[href^="/invoices/"]')).toHaveCount(before - 1);
+  await expect(page.locator(`a[href="${href}"]`)).toHaveCount(0);
 });
 
 test("the evaluation page shows stored results with their limits", async ({ page }) => {
