@@ -7,6 +7,14 @@ Sources were read on 2026-12-14.
 
 ## Rates
 
+**Status of the table (read this first).** `rates.json` was never committed: the old `.gitignore`
+rule `data/` excluded it, so a fresh clone had no rate table and 27 tests failed. It was rebuilt in
+the cloud session on 2026-12-14 from the author's recollection of the September 2025 changes
+(28% to 18% for cement, paints, air conditioners and accumulators; 12% to 5% for paper and cartons;
+other headings unchanged). The session could not reach the official sites to check it. **Treat every
+rate as unverified until someone compares it with the sources below.** `.gitignore` now ignores only
+the top-level `/data/`.
+
 `backend/src/invoice_audit/gst/data/rates.json` holds rates as dated data: each HSN heading has periods
 with a start date, an end date and the allowed rates. Code never contains a rate.
 

@@ -15,9 +15,9 @@ test-results/
 playwright-report/
 # Local state
 .env
-models/
-data/
-storage/
+/models/
+/data/
+/storage/
 *.log
 next-env.d.ts
 *.tmp.mjs
