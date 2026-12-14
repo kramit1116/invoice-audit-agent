@@ -6,6 +6,7 @@ import json
 import os
 import sys
 from pathlib import Path
+from typing import Any
 
 
 def _data(args: argparse.Namespace) -> int:
@@ -24,6 +25,8 @@ def _eval(args: argparse.Namespace) -> int:
 
     samples = load(args.data / f"{args.split}.jsonl")[: args.limit]
     parsed = parse_all(samples, args.data, args.data / "cache", args.parse_workers)
+    if args.reader == "claude" and not _confirm_claude_cost(samples, parsed, args.confirm):
+        return 0
     reader, details = make_reader(args.reader, args.data / "recordings")
     result = evaluate(samples, parsed, reader)
     report = {
@@ -48,6 +51,28 @@ def _eval(args: argparse.Namespace) -> int:
         f"silent misses {audit['silent_misses']}"
     )
     return 0
+
+
+def _confirm_claude_cost(samples: list[Any], parsed: list[Any], confirmed: bool) -> bool:
+    """Print what a paid run may cost and go on only when --confirm is given."""
+    from invoice_audit.documents.layout import document_lines
+    from invoice_audit.evals.setup import claude_budget
+    from invoice_audit.extraction.model_reader import SYSTEM, document_prompt
+
+    budget = claude_budget()
+    chars = [len(SYSTEM) + len(document_prompt(document_lines(p.document))) for p in parsed]
+    # One call per invoice, and a second when the first answer has doubts: count two to be safe.
+    typical = sum(budget.cost(c // 3 + 1, 1500) for c in chars)
+    worst = sum(budget.worst_case(c, 3000) for c in chars) * 2
+    print(
+        f"{len(samples)} invoices, model price in/out per million tokens: "
+        f"{budget.input_per_mtok}/{budget.output_per_mtok} USD"
+    )
+    print(f"estimate, one call each: {typical:.4f} USD; worst case with repairs: {worst:.4f} USD")
+    print(f"hard stop: {budget.limit_usd} USD (the run stops before a call that could pass it)")
+    if not confirmed:
+        print("nothing was sent. Add --confirm to run.")
+    return confirmed
 
 
 def _migrate(_: argparse.Namespace) -> int:
@@ -134,6 +159,7 @@ def main() -> int:
     evaluation.add_argument("--parse-workers", type=int, default=4)
     evaluation.add_argument("--data", type=Path, default=root / "data")
     evaluation.add_argument("--out", type=Path, default=root / "results")
+    evaluation.add_argument("--confirm", action="store_true", help="allow a paid claude run")
     evaluation.set_defaults(run=_eval)
 
     for name, run, text in (

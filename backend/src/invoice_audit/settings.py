@@ -25,7 +25,7 @@ class Settings(BaseSettings):
     max_pages: int = 5
 
     # rules: no model. local: model for every invoice. cascade: model only when rules are in doubt.
-    reader: Literal["rules", "local", "cascade", "claude"] = "rules"
+    reader: Literal["rules", "local", "cascade"] = "rules"
     local_model_url: str = "http://localhost:8091"
     local_model: str = "Qwen3.5-2B-Q4_K_M"
     model_timeout_seconds: float = 180.0
