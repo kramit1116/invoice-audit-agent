@@ -16,6 +16,7 @@ from invoice_audit.money import format_inr, multiply, percent_of
 
 Check = Callable[[AuditContext], Iterable[Finding]]
 
+ROUND_OFF_LIMIT_PAISE = 50  # rounding to the nearest rupee moves a total by at most this
 WHOLE = "whole"  # overlap key of findings that put the full invoice at risk
 TAX = "tax"
 
@@ -327,11 +328,11 @@ def totals_add_up(ctx: AuditContext) -> Iterable[Finding]:
     if base is None or inv.grand_total is None or inv.tax_total is None:
         return
     round_off = inv.round_off or 0
-    if abs(round_off) > tolerance:
+    if abs(round_off) > ROUND_OFF_LIMIT_PAISE:
         yield Finding(
             code=Code.TOTAL_MATH,
             severity=Severity.HIGH if round_off > 0 else Severity.MEDIUM,
-            title=f"Round-off of {format_inr(round_off)} is more than one rupee",
+            title=f"Round-off of {format_inr(round_off)} is more than 50 paise",
             detail="Rounding to the nearest rupee can change a total by at most 50 paise.",
             amount_at_risk=max(round_off, 0),
             fields=["round_off"],
@@ -628,6 +629,14 @@ def fields_were_read(ctx: AuditContext) -> Iterable[Finding]:
         for path in wanted
         if path in ctx.extraction.fields and ctx.extraction.fields[path].status in _PROBLEM
     ]
+    # A person can clear a field in a correction. Its status then says "corrected", but the value
+    # is still absent and the checks that need it are still skipped.
+    already = {path for path, _ in doubtful}
+    doubtful.extend(
+        (path, FieldStatus.MISSING)
+        for path in REQUIRED
+        if path not in already and getattr(ctx.invoice, path) is None
+    )
     if not ctx.invoice.lines:
         doubtful.append(("lines", FieldStatus.MISSING))
     if ctx.supplier_gstin_is_ours:

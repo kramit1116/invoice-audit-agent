@@ -49,28 +49,35 @@ def _number_was_altered(ours: str, theirs: str, days: int) -> bool:
 
 def find_duplicates(ctx: AuditContext) -> list[Duplicate]:
     inv = ctx.invoice
-    if inv.invoice_number is None:
-        return []
     found = [dup for past in ctx.records.past_invoices if (dup := _compare(ctx, inv, past))]
     return sorted(found, key=lambda dup: (not dup.exact, dup.past.id))
 
 
 def _compare(ctx: AuditContext, inv: Invoice, past: PastInvoice) -> Duplicate | None:
-    if inv.invoice_number is None or past.invoice_number is None:
-        return None
-    same_year = (
-        inv.invoice_date is not None
-        and past.invoice_date is not None
-        and financial_year(inv.invoice_date) == financial_year(past.invoice_date)
+    # A missing date or number never clears an invoice: it only removes one of the ways to match.
+    same_number = (
+        inv.invoice_number is not None
+        and past.invoice_number is not None
+        and normalise_number(inv.invoice_number) == normalise_number(past.invoice_number)
     )
-    if normalise_number(inv.invoice_number) == normalise_number(past.invoice_number) and same_year:
+    ours, theirs = inv.invoice_date, past.invoice_date
+    if same_number and ours is not None and theirs is not None:
+        if financial_year(ours) == financial_year(theirs):
+            return Duplicate(
+                past, True, ("same supplier", "same invoice number", "same financial year")
+            )
+    elif same_number:
+        # The year cannot be compared, so a person has to decide. It is still reported as a
+        # repeat, because a missing date must not be a way round the payment check.
         return Duplicate(
-            past, True, ("same supplier", "same invoice number", "same financial year")
+            past,
+            False,
+            ("same supplier", "same invoice number", "a date is missing, so the year is unknown"),
         )
 
-    if inv.invoice_date is None or past.invoice_date is None:
+    if ours is None or theirs is None:
         return None
-    days = abs((inv.invoice_date - past.invoice_date).days)
+    days = abs((ours - theirs).days)
     same_total = (
         inv.grand_total is not None
         and past.grand_total is not None
@@ -79,7 +86,11 @@ def _compare(ctx: AuditContext, inv: Invoice, past: PastInvoice) -> Duplicate | 
     if not same_total or days > ctx.tolerances.duplicate_days:
         return None
     reasons = ["same supplier", "same total"]
-    altered = _number_was_altered(inv.invoice_number, past.invoice_number, days)
+    altered = (
+        inv.invoice_number is not None
+        and past.invoice_number is not None
+        and _number_was_altered(inv.invoice_number, past.invoice_number, days)
+    )
     if altered:
         reasons.append(f"number differs only slightly ({past.invoice_number})")
     same_order = inv.po_number is not None and inv.po_number == past.order_number
