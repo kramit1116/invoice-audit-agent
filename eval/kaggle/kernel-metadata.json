@@ -1,6 +1,6 @@
 {
-  "id": "REPLACE_WITH_KAGGLE_USERNAME/invoice-audit-local-eval",
-  "title": "invoice-audit local model evaluation",
+  "id": "REPLACE_WITH_KAGGLE_USERNAME/invoice-audit-evaluation",
+  "title": "invoice-audit-evaluation",
   "code_file": "run_eval.py",
   "language": "python",
   "kernel_type": "script",

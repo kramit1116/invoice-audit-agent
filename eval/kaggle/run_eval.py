@@ -53,9 +53,13 @@ def build_server() -> Path:
     source = BUILD / "llama.cpp"
     run("git", "clone", "-q", "--depth", "1", "--branch", LLAMA_CPP,
         "https://github.com/ggml-org/llama.cpp", str(source))  # fmt: skip
+    # Kaggle mounts the driver library outside the folders CMake searches.
+    places = ("/usr/local/nvidia/lib64", "/usr/lib/x86_64-linux-gnu", "/usr/local/cuda/lib64/stubs")
+    driver = next(path for place in places for path in sorted(Path(place).glob("libcuda.so*")))
     # 75 is the architecture of the T4. Building for one card keeps this to minutes.
     run("cmake", "-S", str(source), "-B", str(source / "build"), "-DCMAKE_BUILD_TYPE=Release",
-        "-DGGML_CUDA=ON", "-DCMAKE_CUDA_ARCHITECTURES=75", "-DLLAMA_BUILD_TESTS=OFF")  # fmt: skip
+        "-DGGML_CUDA=ON", "-DCMAKE_CUDA_ARCHITECTURES=75", "-DLLAMA_BUILD_TESTS=OFF",
+        f"-DCUDA_cuda_driver_LIBRARY={driver}")  # fmt: skip
     run("cmake", "--build", str(source / "build"), "--target", "llama-server", "-j", "4")
     return source / "build" / "bin" / "llama-server"
 

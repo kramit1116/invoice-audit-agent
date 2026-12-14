@@ -15,7 +15,7 @@ splits, and the local model on the prompt-injection split. One T4 is used.
    ```
    kaggle datasets create -p /tmp/ds        # private by default
    kaggle kernels push -p eval/kaggle
-   kaggle kernels output <username>/invoice-audit-local-eval -p results-from-kaggle
+   kaggle kernels output <username>/invoice-audit-evaluation -p results-from-kaggle
    ```
 
 3. Check the JSON files, copy them into `results/`, and only then quote them in the README.
