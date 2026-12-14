@@ -59,11 +59,17 @@ class Request:
     corrections: Corrections | None = None
 
 
+CHANGED = "Someone else has changed this invoice. Reload it and decide again."
+
+
 def decide(db: Session, invoice_id: uuid.UUID, request: Request, actor: Actor) -> int:
     """Returns the new version. Raises before anything is written if the decision cannot stand."""
     invoice = db.get(InvoiceRow, invoice_id)
     if invoice is None:
         raise NotFound("There is no such invoice.")
+    if invoice.status != "needs_review":
+        # An invoice that was never read has nothing to check a payment or correction against.
+        raise Conflict(CHANGED)
     reason = (request.reason or "").strip() or None
     if request.action == "reject" and reason is None:
         raise ReasonNeeded("Say why the invoice is rejected.")
@@ -93,7 +99,7 @@ def decide(db: Session, invoice_id: uuid.UUID, request: Request, actor: Actor) -
         .returning(InvoiceRow.version)
     )
     if version is None:
-        raise Conflict("Someone else has changed this invoice. Reload it and decide again.")
+        raise Conflict(CHANGED)
     db.add(
         Decision(
             invoice_id=invoice_id,

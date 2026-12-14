@@ -276,3 +276,15 @@ def test_clearing_the_date_does_not_open_a_way_to_pay_twice(
         send(world, second, Request("approve", world.invoice(second).version, reason="trust me"))
     with world.sessions() as db:
         assert db.scalar(select(func.count()).select_from(Payable)) == 1
+
+
+def test_an_invoice_nobody_has_read_yet_cannot_be_decided(
+    world: World, factory: CaseFactory
+) -> None:
+    invoice_id = world.upload(factory.make())  # no worker has run, so nothing is extracted
+    version = world.invoice(invoice_id).version
+    fix = Corrections(fields={"supplier_name": "Someone"})
+    for request in (Request("approve", version), Request("correct", version, corrections=fix)):
+        with pytest.raises(Conflict):
+            send(world, invoice_id, request)
+    assert world.invoice(invoice_id).version == version
