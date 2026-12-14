@@ -7,6 +7,7 @@ setup("sign in as the demo reviewer", async ({ page }) => {
   await page.getByLabel("Password").fill(process.env.DEMO_PASSWORD ?? "demo-reviewer-password");
   await page.getByRole("button", { name: "Sign in" }).click();
   await page.waitForURL("**/queue");
-  await expect(page.getByText("at risk").first()).toBeVisible();
+  // The worker reads the demo invoices in the background; wait until some are waiting for a person.
+  await expect(page.locator('a[href^="/invoices/"]').first()).toBeVisible({ timeout: 120_000 });
   await page.context().storageState({ path: ".auth/reviewer.json" });
 });

@@ -87,7 +87,7 @@ jobs:
           git clone --depth 1 --branch "${GITHUB_REF_NAME}" \
             "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" .
       - name: Build and start
-        run: docker compose up --build --detach --wait api web
+        run: docker compose up --build --detach --wait api web worker
       - name: Load demo invoices
         run: docker compose run --rm seed
       - name: Browser tests against the running stack
