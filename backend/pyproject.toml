@@ -55,14 +55,20 @@ src = ["src", "tests"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "S", "C4", "SIM", "RUF", "PL", "PT", "DTZ", "T20"]
-ignore = ["PLR0913", "PLR2004", "RUF001", "RUF002", "RUF003"]
+ignore = ["PLR0911", "PLR0912", "PLR0913", "PLR0917", "PLR2004", "RUF001", "RUF002", "RUF003"]
 
 [tool.ruff.lint.per-file-ignores]
+"src/invoice_audit/synth/layouts/*" = ["E501", "PLR0915"] # drawing code reads better as a list
+"src/invoice_audit/synth/catalogue.py" = ["E501"]
 "tests/**" = ["S101", "S105", "S106", "PLC0415"]
 
 [tool.mypy]
 strict = true
 files = ["src", "tests"]
+
+[[tool.mypy.overrides]]
+module = ["pypdfium2.*", "reportlab.*", "stdnum.*"]
+ignore_missing_imports = true
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
