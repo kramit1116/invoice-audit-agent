@@ -4,7 +4,7 @@ name: ci
 
 on:
   push:
-    branches: [main, claude/ci]
+    branches: [main]
   pull_request:
 
 permissions:
