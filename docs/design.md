@@ -141,9 +141,9 @@ arithmetic and matching checks, or not at all. The evaluation measures it.
 ## 9. What failed or changed
 
 - **The rate table was never committed.** `.gitignore` held `data/`, which also matched
-  `gst/data/rates.json`. A fresh clone failed 27 tests. Found when the cloud session ran the tests
-  from a clean checkout. The table was rebuilt from memory (the official sites were blocked in that
-  session) and was wrong for three headings. The official-source table was restored on 2026-12-14
+  `gst/data/rates.json`. A fresh clone failed 27 tests. Found by running the tests
+  from a clean checkout. The table was first rebuilt from memory (the official sites were unreachable
+  from that environment) and was wrong for three headings. The official-source table was restored on 2026-12-14
   (see `docs/gst-rules.md`). The ignore rule now names only the
   top-level `/data/`. Lesson: run the tests from a fresh clone before trusting them.
 - **Rules alone do not generalise to unseen layouts.** The rules reader scores 15% recall and 0 of 150
@@ -158,12 +158,12 @@ arithmetic and matching checks, or not at all. The evaluation measures it.
   checks still run on what it returned, the note is shown to the reviewer as a finding, and a person
   decides. This was measured only with a stub model that obeys the note; see the README for what was
   and was not tried with real models.
-- **Hosted images could not be built where the owner's laptop was unavailable.** The cloud session had
+- **Images could not be built in a sandbox without registry access.** The development sandbox had
   Docker but could not reach ghcr.io or Debian mirrors, so the images are built in CI. The Dockerfile
   now installs uv from PyPI instead of copying it from ghcr.io.
 - **The first Playwright run logged in once per test and hit the sign-in rate limit** (10 a minute).
   The tests now sign in once and reuse the session.
-- **A missing date or number was a way round the duplicate check (review round 1).** The payment guard
+- **A missing date or number was a way round the duplicate check (found in code review).** The payment guard
   is a unique key on supplier, number and financial year. With no date the year was stored as an empty
   string, so a repeat of a paid invoice with the date cleared (an OCR miss or a correction) got a
   second payable. Fixes: a same-number match with an unknown date is reported as a likely duplicate;
