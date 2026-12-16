@@ -1,5 +1,7 @@
 # invoice-audit-agent
 
+[![CI](https://github.com/kramit1116/invoice-audit-agent/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/kramit1116/invoice-audit-agent/actions/workflows/ci.yml)
+
 Checks supplier invoices before anyone pays them. It reads an uploaded PDF or scan, compares it with
 purchase orders, goods receipts and earlier invoices, applies a small set of GST rules, and lists each
 problem with the text or record that supports it. A person then approves, rejects or corrects.
