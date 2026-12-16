@@ -34,10 +34,9 @@ role. Keys in the queue: `a` approve, `r` reject, `e` correct; the "Keys" link l
 The default reader is rules only, so no model and no API key are needed. Health is at
 `/healthz` and `/readyz`, Prometheus metrics at `/metrics` on the API (port 8000) and on the worker.
 
-Status of this path: the compose file validates and every part was run directly from source in the
-cloud session that finished the project (see [Tested how](#tested-how)). The container images
-could not be built in that session; CI built them, ran `docker compose up` and passed the browser
-tests against the result (run 49370933327 on commit 4745487, all three jobs green).
+Status of this path: the compose file validates and every part was run directly from source (see
+[Tested how](#tested-how)). The container images are built in CI, which runs `docker compose up` and
+the browser tests against the result ([run on main](https://github.com/kramit1116/invoice-audit-agent/actions/runs/49738035619), all three jobs green).
 
 ## What is in it
 
@@ -144,7 +143,7 @@ never isolated.
 
 ## Tested how
 
-Run in the cloud session that finished the project, against a local Postgres 16:
+Run from source against a local Postgres 16:
 
 - `uv run pytest` in `backend/`: 209 tests: 207 passed and 2 failed only because that machine had no Tesseract (209 passed in CI)
   (unit, integration with Postgres, MCP client, and a test that kills the worker with SIGKILL at every step and checks that
@@ -180,7 +179,7 @@ compose.yaml
   covers only the headings the sample data uses (about 30). It is not tax advice. Services, imports, reverse charge, SEZ, credit notes and TDS are out of scope.
 - Model results on unseen layouts come from one run each, one prompt version, no repeats.
 - One buying company, no multi-tenancy. Reading runs on a CPU, which is slow for a model.
-- The compose path is checked by CI, not yet by a person on a laptop.
+- The compose path is checked in CI only (badge above).
 - No real users, no production use and no load test. Latency numbers are single-invoice timings.
 - Not tax advice.
 
